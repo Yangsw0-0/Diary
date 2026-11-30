@@ -1,10 +1,10 @@
 # Diary 项目记忆
 
-> 最近核对：2026-11-23。此文件记录当前实现与验收状态；历史计划仍见[项目规划](./Diary-Project-Plan.md)，逐项进度见[进度文档](./Diary-Project-Progress.md)。
+> 最近核对：2026-11-30。此文件记录当前实现与验收状态；历史计划仍见[项目规划](./Diary-Project-Plan.md)，逐项进度见[进度文档](./Diary-Project-Progress.md)。
 
 ## 当前版本与平台
 
-- macOS Apple 芯片当前版本为 `1.9.0`（[发布记录](./Release-1.9.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
+- macOS Apple 芯片本轮版本为 `1.10.0`（[发布记录](./Release-1.10.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
 - M1–M6 已完成。M7 Windows 适配的自动检查与打包已通过；**M7-07 Windows 真机安装和窗口交互验收仍待完成**。不得把 CI 成功表述为真实 Windows 设备已验收。
 - 已发布1.7.0的验证记录：前端130项、Rust26项及严格clippy通过；macOS 1.7.0 安装包已构建、ad-hoc 签名并打出 ZIP（SHA-256 见发布记录）；Windows 安装包已由 CI 构建，两个安装包的 ZIP/EXE 摘要均已核对；节点画布拖动、时间轴居中和轮盘手感仍需实际窗口复核。
 
@@ -158,3 +158,11 @@
 1.9.0 Rust26项、fmt、严格clippy通过；macOS包版本/arm64/签名/ZIP与包内文件已核对，摘要见Release-1.9.0.md，本地releases/v1.9.0/保留。
 
 1.9.0 已正式发布：[Release](https://github.com/Yangsw0-0/Diary/releases/tag/v1.9.0)，源码f882e5a；[CI](https://github.com/Yangsw0-0/Diary/actions/runs/45160678352)前端与macOS成功、Windows跳过。本地与远端macOS ZIP摘要一致，发布资产不含日记或附件数据。
+
+## 1.10.0 新建小节、Spark与最小高度时间轴（2026-11-30）
+
+- 新建按钮使用DiarySession.createSection，既有create用于打开或创建的语义保留；追加真实空H2（源码`##`），旧正文作完整前缀，补足两空行；尾部未填H2复用。连接编辑器待发Markdown读取器，在新建前捕获输入，reset/卸载隔离读者。异步就绪和同日复用均通过new-heading请求设置真实TextSelection，不靠滚动定位。
+- Spark.json version1：notes带稳定ID/标题/纯文本正文/properties[]/时间戳。属性统一文本，预设日期/分类/重要度可编辑/删除；空值不显在卡片，正文只在详情。限1000条、24属性/条、标题200/正文200000/名称40/值500字符、4MiB文件。
+- SparkSession独立800ms防抖/串行保存/revision/epoch/损坏保护，原生固定路径/受限UTF8读/拒绝链接/原子写。进入模块懒读，缺文件不立即创建；板内导航不阻止失败草稿编辑，离开模块/换目录/关闭保存保护，支持显式重读/覆盖。历史记录灵感ID与滚动位置。真实内容不进Git。
+- 时间轴原40/78px偏移在120px高度时可产生-40px顶部，且只测宽不测高；现按实际高度钳制、日期/事件分开碰撞区、密集日期最少128px。浏览器测得120px时文字约在6.3–99px范围内。下方NodeWheel.tsx/NodeWheelGeometry.ts/轮盘CSS未改。
+- 前端153项、类型/格式/lint/生产构建，Rust29项与严格clippy通过。内存示例验证立即输入再新建、H2焦点/空标题复用、打字机开启、便签卡片/属性改名/亮暗/760px和120px时间轴；未读写真实日记。原生输入法、多屏和长期交互仍需实机复核。参考资料和实现取舍见Spark-Implementation-Plan.md；未安装新依赖或复制外部代码。

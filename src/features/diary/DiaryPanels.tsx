@@ -421,6 +421,7 @@ export function DiaryDetail() {
       )}
       <CrepeEditor
         key={selected.date.toString() + ':' + selected.editorEpoch}
+        registerReader={(reader) => session.connectEditor(selected.date, reader)}
         typewriter={typewriter}
         markdown={selected.markdown}
         onChange={(markdown) => session.edit(markdown)}

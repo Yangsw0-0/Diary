@@ -15,11 +15,14 @@ export interface NavigationContextValue {
   } | null
   readonly cursorEdgeRequest: {
     readonly date: DiaryDate
-    readonly edge: 'start' | 'end'
+    readonly edge: 'start' | 'end' | 'new-heading'
     readonly id: number
   } | null
   readonly notice: string | null
-  openModule(moduleId: 'diary' | 'tags' | 'nodes' | 'wordcloud'): Promise<boolean>
+  openModule(moduleId: 'diary' | 'tags' | 'nodes' | 'wordcloud' | 'spark'): Promise<boolean>
+  openSpark(id: string | null): Promise<boolean>
+  registerSparkViewport?(element: HTMLElement | null): void
+  onSparkScroll?(top: number): void
   openDiary(date: DiaryDate, edge?: 'start' | 'end'): Promise<boolean>
   writeCloudTag?(text: string): Promise<boolean>
   createDiary(): Promise<boolean>

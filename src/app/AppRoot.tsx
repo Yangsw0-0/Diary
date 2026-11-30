@@ -67,7 +67,8 @@ export function AppRoot({ registry, services }: AppRootProps) {
       if (
         services.session.isDirty() ||
         services.nodes.getSnapshot().dirty ||
-        services.wordCloud.getSnapshot().dirty
+        services.wordCloud.getSnapshot().dirty ||
+        services.spark.getSnapshot().dirty
       ) {
         event.preventDefault()
         event.returnValue = ''
@@ -82,7 +83,8 @@ export function AppRoot({ registry, services }: AppRootProps) {
           if (
             !services.session.isDirty() &&
             !services.nodes.getSnapshot().dirty &&
-            !services.wordCloud.getSnapshot().dirty
+            !services.wordCloud.getSnapshot().dirty &&
+            !services.spark.getSnapshot().dirty
           )
             return
           event.preventDefault()
@@ -91,6 +93,7 @@ export function AppRoot({ registry, services }: AppRootProps) {
               saved &&
               (await services.nodes.flush()) &&
               (await services.wordCloud.flush()) &&
+              (await services.spark.flush()) &&
               !disposed
             )
               void getCurrentWindow().destroy()
@@ -100,6 +103,7 @@ export function AppRoot({ registry, services }: AppRootProps) {
                 services.session.getSnapshot().selected?.error?.message ??
                   services.nodes.getSnapshot().error ??
                   services.wordCloud.getSnapshot().error ??
+                  services.spark.getSnapshot().error ??
                   '请先完成输入并保存日记',
               )
               setClosePrompt(true)
@@ -116,15 +120,17 @@ export function AppRoot({ registry, services }: AppRootProps) {
       window.removeEventListener('beforeunload', beforeUnload)
       unlisten?.()
     }
-  }, [services.session, services.nodes, services.wordCloud])
+  }, [services.session, services.nodes, services.wordCloud, services.spark])
 
   useEffect(() => {
     const check = () => {
+      void services.spark.checkExternalChange()
       void services.wordCloud.checkExternalChange()
       void services.nodes.checkExternalChange()
       void services.session.checkExternalChange()
     }
     const blur = () => {
+      void services.spark.flush()
       void services.wordCloud.flush()
       void services.nodes.flush()
     }
@@ -134,7 +140,7 @@ export function AppRoot({ registry, services }: AppRootProps) {
       window.removeEventListener('focus', check)
       window.removeEventListener('blur', blur)
     }
-  }, [services.session, services.nodes, services.wordCloud])
+  }, [services.session, services.nodes, services.wordCloud, services.spark])
 
   const chooseRoot = useCallback(async () => {
     setChoosing(true)
@@ -154,8 +160,13 @@ export function AppRoot({ registry, services }: AppRootProps) {
         setError(services.wordCloud.getSnapshot().error ?? '词云尚未保存')
         return
       }
+      if (!(await services.spark.flush())) {
+        setError(services.spark.getSnapshot().error ?? '灵感尚未保存')
+        return
+      }
       const next = await services.workspace.chooseRoot()
       if (next && next.root !== status?.root) {
+        services.spark.reset()
         services.wordCloud.reset()
         services.nodes.reset()
         void services.session.resetAndLoad()
@@ -167,7 +178,14 @@ export function AppRoot({ registry, services }: AppRootProps) {
       services.session.finishWorkspaceSwitch()
       setChoosing(false)
     }
-  }, [services.workspace, services.session, services.nodes, services.wordCloud, status?.root])
+  }, [
+    services.workspace,
+    services.session,
+    services.nodes,
+    services.wordCloud,
+    services.spark,
+    status?.root,
+  ])
 
   if (loading) return <main className="workspace-onboarding">正在检查日记文件夹…</main>
 
@@ -198,6 +216,7 @@ export function AppRoot({ registry, services }: AppRootProps) {
   return (
     <>
       <AppShell
+        spark={services.spark}
         wordCloud={services.wordCloud}
         nodePalette={services.nodePalette}
         nodes={services.nodes}
@@ -236,11 +255,12 @@ export function AppRoot({ registry, services }: AppRootProps) {
             aria-label="未保存的日记"
             className="diary-close-dialog"
           >
-            <h2>日记、节点或词云尚未保存</h2>
+            <h2>日记、节点、词云或灵感尚未保存</h2>
             <p>
               {services.session.getSnapshot().selected?.error?.message ??
                 services.nodes.getSnapshot().error ??
                 services.wordCloud.getSnapshot().error ??
+                services.spark.getSnapshot().error ??
                 '当前草稿无法保存。'}
             </p>
             <p>可以继续编辑并重试，或明确放弃草稿后关闭应用。</p>
@@ -251,6 +271,7 @@ export function AppRoot({ registry, services }: AppRootProps) {
               <Button
                 variant="destructive"
                 onClick={() => {
+                  services.spark.reset()
                   services.wordCloud.reset()
                   services.nodes.reset()
                   void services.session.discardDraft().then(() => void getCurrentWindow().destroy())

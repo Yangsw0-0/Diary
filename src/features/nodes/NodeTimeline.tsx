@@ -33,14 +33,19 @@ export function NodeTimeline({
   const [dragging, setDragging] = useState(false)
   const [elastic, setElastic] = useState(0)
   const [width, setWidth] = useState(800)
+  const [height, setHeight] = useState(176)
   const [scroll, setScroll] = useState(0)
 
   useEffect(() => {
     const el = viewport.current
     if (!el) return
     setWidth(el.clientWidth)
+    setHeight(el.clientHeight || 176)
     if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth))
+    const observer = new ResizeObserver(() => {
+      setWidth(el.clientWidth)
+      setHeight(el.clientHeight || 176)
+    })
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -51,9 +56,10 @@ export function NodeTimeline({
     const positions = timelinePositions(
       model.nodes.map((node) => node.date),
       width,
+      128,
     )
-    return { positions, labels: labelLayout(positions) }
-  }, [model, width])
+    return { positions, labels: labelLayout(positions, 76, 216, height) }
+  }, [model, width, height])
 
   const index = model.nodes.findIndex((node) => node.events.some((event) => event.id === focusedId))
   const ink = (color: string) =>

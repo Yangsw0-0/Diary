@@ -4,6 +4,7 @@ import type { EditorAdapter } from '@/application/EditorAdapter'
 import type { DiaryDate } from '@/domain/DiaryDate'
 
 interface Props {
+  readonly registerReader?: (reader: () => string | null) => () => void
   readonly typewriter?: boolean
   readonly markdown: string
   readonly onChange: (markdown: string) => void
@@ -17,7 +18,10 @@ interface Props {
     readonly id: number
     readonly restoreScroll?: boolean
   } | null
-  readonly cursorEdgeRequest?: { readonly edge: 'start' | 'end'; readonly id: number } | null
+  readonly cursorEdgeRequest?: {
+    readonly edge: 'start' | 'end' | 'new-heading'
+    readonly id: number
+  } | null
   readonly onMissingSection: () => void
   readonly onReady: () => void
   readonly insertRequest?: { readonly id: number; readonly markdown: string } | null
@@ -29,6 +33,7 @@ interface Props {
 }
 
 export function CrepeEditor({
+  registerReader,
   typewriter = false,
   markdown,
   onChange,
@@ -109,6 +114,7 @@ export function CrepeEditor({
   useEffect(() => {
     const adapter = createAdapter()
     let disposed = false
+    let unregisterReader: (() => void) | undefined
     if (root.current) {
       void adapter
         .mount(root.current, markdown, (next) => {
@@ -119,6 +125,7 @@ export function CrepeEditor({
             if (disposed) void adapter.destroy()
             else {
               adapterRef.current = adapter
+              unregisterReader = registerReader?.(() => adapter.capturePendingMarkdown?.() ?? null)
               adapter.setReadonly(readOnlyRef.current)
               adapter.setTypewriter?.(typewriterRef.current)
               insertIfNeeded(adapter)
@@ -126,7 +133,8 @@ export function CrepeEditor({
               const edgeRequest = cursorEdgeRef.current
               if (edgeRequest && lastEdgeId.current !== edgeRequest.id) {
                 lastEdgeId.current = edgeRequest.id
-                adapter.focusEdge?.(edgeRequest.edge)
+                if (edgeRequest.edge === 'new-heading') adapter.focusLastEmptyHeading?.()
+                else adapter.focusEdge?.(edgeRequest.edge)
               }
               if (request) {
                 lastFocusId.current = request.id
@@ -143,6 +151,7 @@ export function CrepeEditor({
     return () => {
       disposed = true
       adapterRef.current = null
+      unregisterReader?.()
       void adapter.destroy()
     }
   }, [])
@@ -160,7 +169,8 @@ export function CrepeEditor({
     const adapter = adapterRef.current
     if (!adapter || !cursorEdgeRequest || lastEdgeId.current === cursorEdgeRequest.id) return
     lastEdgeId.current = cursorEdgeRequest.id
-    adapter.focusEdge?.(cursorEdgeRequest.edge)
+    if (cursorEdgeRequest.edge === 'new-heading') adapter.focusLastEmptyHeading?.()
+    else adapter.focusEdge?.(cursorEdgeRequest.edge)
     onReady()
   }, [cursorEdgeRequest, onReady])
 

@@ -195,3 +195,26 @@ it('ignores an old workspace read and loads the new workspace after reset', asyn
   expect(session.getSnapshot().document.nodes).toHaveLength(0)
   expect(repo.read).toHaveBeenCalledTimes(2)
 })
+
+it('keeps labels inside the 120px minimum timeline and separates dense neighboring dates', () => {
+  // Original second event lane: axis 60 + point half 12 - offset 78 - label 34 = -40px.
+  expect(60 + 12 - 78 - 34).toBe(-40)
+  for (const height of [120, 176, 300]) {
+    const positions = timelinePositions(
+      ['2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01'],
+      500,
+      128,
+    )
+    const labels = labelLayout(positions, 76, 216, height)
+    labels.forEach((pair) => {
+      for (const [type, label] of Object.entries(pair)) {
+        const h = type === 'event' ? 34 : 14
+        const top =
+          label.side === -1 ? height / 2 + 12 - label.offset - h : height / 2 - 12 + label.offset
+        expect(top).toBeGreaterThanOrEqual(6)
+        expect(top + h).toBeLessThanOrEqual(height - 6)
+      }
+    })
+    expect(positions[2]! - positions[0]!).toBeGreaterThan(216)
+  }
+})

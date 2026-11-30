@@ -28,3 +28,6 @@ settings.json
 
 # Workspace word cloud content
 /WordCloud.json
+
+# Independent workspace inspiration content
+/Spark.json

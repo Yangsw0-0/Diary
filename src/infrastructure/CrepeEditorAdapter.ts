@@ -6,7 +6,7 @@ import { TagName } from '@/domain/TagName'
 import type { TagCompletion } from '@/application/TagCompletion'
 import { createTagCompletionPlugin } from './TagCompletionPlugin'
 import { editorViewCtx } from '@milkdown/kit/core'
-import { Selection } from '@milkdown/kit/prose/state'
+import { TextSelection, Selection } from '@milkdown/kit/prose/state'
 
 interface AttachmentHooks {
   readonly onUpload?: (file: File) => Promise<string>
@@ -21,6 +21,8 @@ export class CrepeEditorAdapter implements EditorAdapter {
   private readonly previewUrls = new Set<string>()
   private readonly previewCache = new Map<string, Promise<string>>()
   private previewEpoch = 0
+  private documentVersion = 0
+  private deliveredVersion = 0
   private typewriterEnabled = false
   private typewriter: TypewriterController | null = null
   private readonly attachments: AttachmentHooks
@@ -98,6 +100,7 @@ export class CrepeEditorAdapter implements EditorAdapter {
               controller?.setEnabled(this.typewriterEnabled)
               return {
                 update: (next, previous) => {
+                  if (!next.state.doc.eq(previous.doc)) this.documentVersion++
                   if (
                     !next.state.selection.eq(previous.selection) ||
                     !next.state.doc.eq(previous.doc)
@@ -116,11 +119,13 @@ export class CrepeEditorAdapter implements EditorAdapter {
     if (this.completion) editor.editor.use(createTagCompletionPlugin(this.completion))
     editor.on((listener) => {
       listener.markdownUpdated((_ctx, next, previous) => {
+        this.deliveredVersion = this.documentVersion
         if (next !== previous) onChange(next)
       })
     })
     try {
       await editor.create()
+      this.documentVersion = this.deliveredVersion = 0
       this.editor = editor
       this.root = root
       this.insertAction = insert
@@ -185,6 +190,28 @@ export class CrepeEditorAdapter implements EditorAdapter {
     })
   }
 
+  capturePendingMarkdown(): string | null {
+    return this.documentVersion === this.deliveredVersion ? null : this.getMarkdown()
+  }
+  focusLastEmptyHeading(): boolean {
+    let found = false
+    this.editor?.editor.action((ctx) => {
+      const view = ctx.get(editorViewCtx)
+      let position: number | null = null
+      view.state.doc.forEach((node, offset) => {
+        if (node.type.name === 'heading' && node.attrs.level === 2 && !node.textContent)
+          position = offset + 1
+      })
+      if (position === null) return
+      view.dispatch(
+        view.state.tr.setSelection(TextSelection.create(view.state.doc, position)).scrollIntoView(),
+      )
+      view.focus()
+      found = true
+      this.typewriter?.follow()
+    })
+    return found
+  }
   getMarkdown(): string {
     if (!this.editor) throw new Error('编辑器尚未启动')
     return this.editor.getMarkdown()

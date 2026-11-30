@@ -1,0 +1,206 @@
+.spark-panel {
+  height: 100%;
+  min-width: 0;
+  overflow: auto;
+  container-type: inline-size;
+  background: var(--background);
+  color: var(--foreground);
+}
+.spark-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 26px 30px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.spark-header h1 {
+  font-size: 25px;
+  font-weight: 600;
+  margin: 4px 0;
+}
+.spark-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.spark-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 24px;
+  padding: 32px;
+}
+.spark-card {
+  min-width: 0;
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  text-align: left;
+  padding: 24px;
+  border: 1px solid color-mix(in oklab, var(--diary-brand) 15%, var(--border));
+  border-radius: 5px 5px 18px 5px;
+  background: color-mix(in oklab, var(--diary-brand) 9%, var(--card));
+  box-shadow: 0 5px 15px color-mix(in oklab, var(--foreground) 5%, transparent);
+  transform: rotate(var(--spark-tilt));
+  transition:
+    transform 180ms,
+    box-shadow 180ms;
+  cursor: pointer;
+}
+.spark-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px color-mix(in oklab, var(--foreground) 9%, transparent);
+}
+.spark-card h2 {
+  font-size: 19px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.spark-card dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.spark-card dl div {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+.spark-card dt {
+  flex: none;
+  opacity: 0.7;
+}
+.spark-card dd {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+.spark-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+  padding: 32px;
+  align-items: start;
+}
+.spark-paper {
+  min-width: 0;
+  padding: 26px;
+  background: color-mix(in oklab, var(--diary-brand) 7%, var(--card));
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 5px 22px color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+.spark-panel input,
+.spark-panel textarea {
+  color: var(--foreground);
+  background: transparent;
+  min-width: 0;
+  border-radius: 5px;
+}
+.spark-title {
+  width: 100%;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.5;
+  resize: vertical;
+  border: 0;
+  padding: 0 0 18px;
+  overflow-wrap: anywhere;
+}
+.spark-body {
+  width: 100%;
+  min-height: 360px;
+  resize: vertical;
+  border: 0;
+  font: inherit;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.spark-properties {
+  min-width: 0;
+}
+.spark-properties h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.spark-property {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 30px;
+  gap: 4px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+.spark-panel input {
+  width: 100%;
+  border: 1px solid var(--border);
+  padding: 7px;
+  font-size: 13px;
+}
+.spark-properties form {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.spark-delete {
+  margin-top: 32px;
+  color: var(--destructive);
+}
+.spark-empty {
+  grid-column: 1/-1;
+  padding: 60px 16px;
+  text-align: center;
+  color: var(--muted-foreground);
+  line-height: 2;
+}
+.spark-empty svg {
+  margin: 0 auto 12px;
+}
+.spark-error {
+  padding: 16px 30px;
+  color: var(--destructive);
+  overflow-wrap: anywhere;
+}
+.spark-error .spark-actions {
+  margin-top: 10px;
+}
+@container (max-width:760px) {
+  .spark-detail {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+  .spark-properties {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+  .spark-header {
+    padding: 20px;
+  }
+  .spark-board {
+    padding: 20px;
+    gap: 18px;
+  }
+  .spark-paper {
+    padding: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spark-card {
+    transition: none;
+    transform: none;
+  }
+  .spark-card:hover {
+    transform: none;
+  }
+}

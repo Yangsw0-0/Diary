@@ -1,3 +1,4 @@
+import type { SparkSession } from '@/application/SparkSession'
 import { CloudTagWriter } from '@/application/CloudTagWriter'
 import type { WordCloudSession } from '@/application/WordCloudSession'
 import type { NodesSession } from '@/application/NodesSession'
@@ -18,6 +19,7 @@ export function useAppNavigation(
   session: DiarySession,
   nodes?: NodesSession,
   cloud?: WordCloudSession,
+  spark?: SparkSession,
 ) {
   const [history] = useState(() => new NavigationHistory())
   const snapshot = useSyncExternalStore(history.subscribe, history.getSnapshot)
@@ -44,12 +46,14 @@ export function useAppNavigation(
   const content = useRef(new Map<string, HTMLElement>())
   const lastDiary = useRef<NavigationView | null>(null)
   const lastTags = useRef<NavigationView | null>(null)
+  const lastSpark = useRef<NavigationView | null>(null)
 
   const capture = useCallback(() => {
     const current = history.current
     const element = content.current.get(current.moduleId)
     if (element) history.updateScroll(element.scrollTop)
     if (current.moduleId === 'diary') lastDiary.current = history.current
+    else if (current.moduleId === 'spark') lastSpark.current = history.current
     else if (current.moduleId === 'tags') lastTags.current = history.current
   }, [history])
 
@@ -146,8 +150,20 @@ export function useAppNavigation(
 
   const activate = useCallback(
     async (view: NavigationView): Promise<boolean> => {
+      if (
+        spark &&
+        history.current.moduleId === 'spark' &&
+        view.moduleId !== 'spark' &&
+        !(await spark.flush())
+      )
+        return false
       if (cloud && history.current.moduleId === 'wordcloud' && !(await cloud.flush())) return false
       if (nodes && history.current.moduleId === 'nodes' && !(await nodes.flush())) return false
+      if (view.moduleId === 'spark') {
+        if (!(await session.flush())) return false
+        await spark?.ensureLoaded()
+        return true
+      }
       if (view.moduleId === 'wordcloud') {
         if (!(await session.flush())) return false
         await cloud?.ensureLoaded()
@@ -171,7 +187,7 @@ export function useAppNavigation(
       }
       return session.open(view.date)
     },
-    [session, nodes, cloud, history],
+    [session, nodes, cloud, spark, history],
   )
 
   const navigate = useCallback(
@@ -183,6 +199,10 @@ export function useAppNavigation(
       run(async () => {
         setNotice(null)
         if (!(await activate(next))) {
+          if (history.current.moduleId === 'spark' && spark?.getSnapshot().error) {
+            setNotice(spark.getSnapshot().error)
+            return false
+          }
           if (history.current.moduleId === 'wordcloud' && cloud?.getSnapshot().error) {
             setNotice(cloud.getSnapshot().error)
             return false
@@ -194,6 +214,7 @@ export function useAppNavigation(
             setNotice(
               session.getSnapshot().selected?.error?.message ??
                 session.getSnapshot().error?.message ??
+                spark?.getSnapshot().error ??
                 nodes?.getSnapshot().error ??
                 '保存或打开日记失败，已留在当前页面。',
             )
@@ -212,7 +233,7 @@ export function useAppNavigation(
         )
         return true
       }),
-    [activate, capture, focusFor, history, run, session, cloud],
+    [activate, capture, focusFor, history, run, session, cloud, spark],
   )
 
   const openDiary = useCallback(
@@ -243,7 +264,14 @@ export function useAppNavigation(
     () =>
       run(async () => {
         setNotice(null)
-        if (!(await session.create())) {
+        let created = false
+        try {
+          created = await session.createSection()
+        } catch (error) {
+          setNotice(error instanceof Error ? error.message : '创建小节失败')
+          return false
+        }
+        if (!created) {
           if (
             history.current.moduleId === 'tags' ||
             !(session.getSnapshot().selected?.error ?? session.getSnapshot().error)
@@ -255,12 +283,16 @@ export function useAppNavigation(
         }
         const date = session.getSnapshot().selected?.date
         if (!date) return false
-        if (history.current.moduleId === 'diary' && history.current.date?.equals(date)) return true
+        if (history.current.moduleId === 'diary' && history.current.date?.equals(date)) {
+          setFocusRequest(null)
+          setCursorEdgeRequest({ date, edge: 'new-heading', id: ++focusId.current })
+          return true
+        }
         capture()
         editorGeneration.current++
         history.push({ moduleId: 'diary', date, section: null, scrollTop: 0 })
         setFocusRequest(null)
-        setCursorEdgeRequest({ date, edge: 'start', id: ++focusId.current })
+        setCursorEdgeRequest({ date, edge: 'new-heading', id: ++focusId.current })
         return true
       }),
     [capture, history, run, session],
@@ -300,7 +332,7 @@ export function useAppNavigation(
         if (!exists) setNotice('小节已变化，已打开该日记。')
         return true
       }),
-    [activate, capture, focusFor, history, run, session, cloud],
+    [activate, capture, focusFor, history, run, session, cloud, spark],
   )
 
   const openTag = useCallback(
@@ -313,8 +345,10 @@ export function useAppNavigation(
   )
 
   const openModule = useCallback(
-    (moduleId: 'diary' | 'tags' | 'nodes' | 'wordcloud') => {
+    (moduleId: 'diary' | 'tags' | 'nodes' | 'wordcloud' | 'spark') => {
       if (history.current.moduleId === moduleId) return Promise.resolve(true)
+      if (moduleId === 'spark')
+        return navigate(lastSpark.current ?? { moduleId: 'spark', id: null, scrollTop: 0 })
       if (moduleId === 'wordcloud') return navigate({ moduleId: 'wordcloud', scrollTop: 0 })
       if (moduleId === 'nodes') return navigate({ moduleId: 'nodes', scrollTop: 0 })
       if (moduleId === 'tags') {
@@ -357,6 +391,10 @@ export function useAppNavigation(
         if (!target) return false
         setNotice(null)
         if (!(await activate(target))) {
+          if (history.current.moduleId === 'spark' && spark?.getSnapshot().error) {
+            setNotice(spark.getSnapshot().error)
+            return false
+          }
           if (history.current.moduleId === 'wordcloud' && cloud?.getSnapshot().error) {
             setNotice(cloud.getSnapshot().error)
             return false
@@ -380,7 +418,7 @@ export function useAppNavigation(
         setCursorEdgeRequest(null)
         return true
       }),
-    [activate, capture, focusFor, history, run, session, cloud],
+    [activate, capture, focusFor, history, run, session, cloud, spark],
   )
 
   const navigation: NavigationContextValue = {
@@ -391,6 +429,17 @@ export function useAppNavigation(
     cursorEdgeRequest,
     notice,
     openModule,
+    openSpark: (id) => navigate({ moduleId: 'spark', id, scrollTop: 0 }),
+    registerSparkViewport: (element) => {
+      if (element) content.current.set('spark', element)
+      else content.current.delete('spark')
+    },
+    onSparkScroll: (top) => {
+      if (history.current.moduleId === 'spark') {
+        scrollEpoch.current++
+        history.updateScroll(top)
+      }
+    },
     openDiary,
     writeCloudTag: (text) =>
       run(async () => {

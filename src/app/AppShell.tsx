@@ -1,3 +1,4 @@
+import type { SparkSession } from '@/application/SparkSession'
 import type { WordCloudSession } from '@/application/WordCloudSession'
 import type { NodePalette } from '@/application/NodePalette'
 import type { NodesSession } from '@/application/NodesSession'
@@ -29,6 +30,7 @@ const MAX_LIST_WIDTH = 420
 const MIN_DETAIL_WIDTH = 300
 
 interface AppShellProps {
+  readonly spark?: SparkSession
   readonly wordCloud?: WordCloudSession
   readonly nodePalette?: NodePalette
   readonly nodes?: NodesSession
@@ -52,6 +54,7 @@ interface AppShellProps {
 
 export function AppShell({
   registry,
+  spark,
   nodes,
   wordCloud,
   nodePalette,
@@ -112,6 +115,7 @@ export function AppShell({
     session,
     nodes,
     wordCloud,
+    spark,
   )
   const diaryContentElement = useRef<HTMLElement | null>(null)
   const hideBlockControls = () => {
@@ -274,7 +278,8 @@ export function AppShell({
                       module.id === 'diary' ||
                       module.id === 'tags' ||
                       module.id === 'nodes' ||
-                      module.id === 'wordcloud'
+                      module.id === 'wordcloud' ||
+                      module.id === 'spark'
                     )
                       void navigation.openModule(module.id)
                   }}

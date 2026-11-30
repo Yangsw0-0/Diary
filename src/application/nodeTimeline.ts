@@ -5,13 +5,18 @@ export const gapPx = (days: number) => 64 + 24 * Math.log1p(Math.max(0, days))
  * reach the middle of the timeline, and the last node keeps half a viewport of
  * empty space after it for the same reason.
  */
-export function timelinePositions(dates: readonly string[], width: number): number[] {
+export function timelinePositions(
+  dates: readonly string[],
+  width: number,
+  minimumGap = 0,
+): number[] {
   if (dates.length === 0) return []
   const pad = Math.max(120, width / 2)
   const positions = [pad]
   for (let i = 1; i < dates.length; i++)
     positions.push(
-      positions[i - 1]! + gapPx((Date.parse(dates[i]!) - Date.parse(dates[i - 1]!)) / 86400000),
+      positions[i - 1]! +
+        Math.max(minimumGap, gapPx((Date.parse(dates[i]!) - Date.parse(dates[i - 1]!)) / 86400000)),
     )
   return positions
 }
@@ -60,10 +65,15 @@ export function labelLayout(
   positions: readonly number[],
   dateWidth = 76,
   eventWidth = 216,
+  height = 176,
 ): TimelineLabelPair[] {
   const ends: Record<TimelineLabelSide, number[]> = {
     [-1]: [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY],
     [1]: [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY],
+  }
+  const eventEnds: Record<TimelineLabelSide, number[]> = {
+    [-1]: [-Infinity, -Infinity],
+    [1]: [-Infinity, -Infinity],
   }
   const place = (
     side: TimelineLabelSide,
@@ -72,16 +82,20 @@ export function labelLayout(
     base: number,
     step: number,
   ): TimelineLabel => {
-    const lanes = ends[side]
+    const lanes = (base === 40 ? eventEnds : ends)[side]
     let lane = lanes.findIndex((end) => end < x - width / 2 - 8)
     if (lane < 0) lane = lanes.indexOf(Math.min(...lanes))
     lanes[lane] = x + width / 2
-    return { side, lane, width, offset: base + lane * step }
+    // Labels are positioned relative to a 24px point, not the axis itself.
+    // Two-line events occupy 34px; reserve 6px from the viewport boundary.
+    const labelHeight = base === 40 ? 34 : 14
+    const maximum = Math.max(16, height / 2 + 12 - labelHeight - 6)
+    return { side, lane, width, offset: Math.min(base + lane * step, maximum) }
   }
   return positions.map((x, index) => {
     const dateSide: TimelineLabelSide = index % 2 === 0 ? -1 : 1
     return {
-      date: place(dateSide, dateWidth, x, 14, 16),
+      date: place(dateSide, dateWidth, x, 16, 16),
       event: place(dateSide === -1 ? 1 : -1, eventWidth, x, 40, 38),
     }
   })

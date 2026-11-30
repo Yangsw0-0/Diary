@@ -1,3 +1,4 @@
+import { appendEmptyHeading } from './NewDiarySection'
 import { DiaryDate } from '@/domain/DiaryDate'
 import type { DiaryEntry } from '@/domain/DiaryEntry'
 import { DiaryError } from '@/domain/DiaryError'
@@ -54,6 +55,27 @@ export class DiarySession {
   private timer: ReturnType<typeof setTimeout> | null = null
   private loadPromise: Promise<void> | null = null
   private savePromise: Promise<boolean> | null = null
+  private editorReader: { date: DiaryDate; read: () => string | null } | null = null
+  connectEditor(date: DiaryDate, read: () => string | null): () => void {
+    const reader = { date, read }
+    this.editorReader = reader
+    return () => {
+      if (this.editorReader === reader) this.editorReader = null
+    }
+  }
+  async createSection(): Promise<boolean> {
+    if (this.composing) return false
+    const reader = this.editorReader
+    if (reader && this.snapshot.selected?.date.equals(reader.date)) {
+      const pending = reader.read()
+      if (pending !== null) this.edit(pending)
+    }
+    if (!(await this.create())) return false
+    const draft = this.snapshot.selected!
+    const next = appendEmptyHeading(draft.markdown)
+    if (next !== draft.markdown) this.appendSection(next.slice(draft.markdown.length))
+    return true
+  }
   private composing = false
   private generation = 0
   private navigationSequence = 0
@@ -105,6 +127,7 @@ export class DiarySession {
   }
 
   reset(): void {
+    this.editorReader = null
     this.clearTimer()
     this.loadPromise = null
     this.generation++

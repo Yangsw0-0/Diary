@@ -7,6 +7,7 @@ mod external_link;
 mod nodes_commands;
 mod nodes_storage;
 mod platform;
+mod sparks;
 mod word_cloud;
 mod workspace;
 
@@ -30,6 +31,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            sparks::read_sparks,
+            sparks::save_sparks,
             word_cloud::read_word_cloud,
             word_cloud::save_word_cloud,
             workspace::get_workspace_status,

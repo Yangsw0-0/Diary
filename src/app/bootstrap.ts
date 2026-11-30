@@ -1,8 +1,10 @@
+import { SparkPanel } from '@/features/spark/SparkPanel'
+import type { SparkRepository } from '@/domain/SparkRepository'
 import { WordCloudPanel } from '@/features/wordcloud/WordCloudPanel'
 import type { WordCloudRepository } from '@/domain/WordCloudRepository'
 import { NodesPanel } from '@/features/nodes/NodesPanel'
 import { createElement } from 'react'
-import { BookOpenText, Milestone, Tags, Orbit } from 'lucide-react'
+import { BookOpenText, Milestone, Tags, Orbit, Sparkles } from 'lucide-react'
 import type { DiaryRepository } from '@/domain/DiaryRepository'
 import type { NodeRepository } from '@/domain/NodeRepository'
 import { createDiaryPanels } from '@/features/diary/DiaryPanels'
@@ -23,6 +25,7 @@ export function createApp(
   attachmentGateway?: AttachmentGateway,
   nodeRepository?: NodeRepository,
   cloudRepository?: WordCloudRepository,
+  sparkRepository?: SparkRepository,
 ) {
   const services = createServices(
     repository,
@@ -30,6 +33,7 @@ export function createApp(
     attachmentGateway,
     nodeRepository,
     cloudRepository,
+    sparkRepository,
   )
   const completion = new TagCompletion((prefix) =>
     services.tagIndex.getCompletionCandidates(prefix),
@@ -103,6 +107,15 @@ export function createApp(
         diary: services.session,
         active: props.active ?? true,
       }),
+  })
+  registry.register({
+    id: 'spark',
+    label: '灵感',
+    Icon: Sparkles,
+    layout: 'canvas',
+    detailLabel: '灵感便签',
+    Detail: (props: { active?: boolean }) =>
+      createElement(SparkPanel, { session: services.spark, active: props.active ?? true }),
   })
   registry.validate()
   return { services, registry }

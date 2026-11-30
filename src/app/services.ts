@@ -1,3 +1,6 @@
+import { SparkSession } from '@/application/SparkSession'
+import type { SparkRepository } from '@/domain/SparkRepository'
+import { TauriSparkRepository } from '@/infrastructure/TauriSparkRepository'
 import { WordCloudSession } from '@/application/WordCloudSession'
 import { TauriWordCloudRepository } from '@/infrastructure/TauriWordCloudRepository'
 import type { WordCloudRepository } from '@/domain/WordCloudRepository'
@@ -20,6 +23,7 @@ import { AttachmentService, type AttachmentGateway } from '@/application/Attachm
 import { TauriAttachmentGateway } from '@/infrastructure/TauriAttachmentGateway'
 
 export interface AppServices {
+  spark: SparkSession
   wordCloud: WordCloudSession
   nodePalette: NodePalette
   nodes: NodesSession
@@ -38,12 +42,14 @@ export function createServices(
   attachmentGateway: AttachmentGateway = new TauriAttachmentGateway(),
   nodeRepository: NodeRepository = new TauriNodeRepository(),
   cloudRepository: WordCloudRepository = new TauriWordCloudRepository(),
+  sparkRepository: SparkRepository = new TauriSparkRepository(),
 ): AppServices {
   const documents = new MarkdownDocumentCache()
   const extractor = new MarkdownSectionExtractor(documents)
   const tagIndex = new TagIndex(extractor)
   const diary = new DiaryService(repository, tagIndex, extractor, () => documents.clear())
   return {
+    spark: new SparkSession(sparkRepository),
     wordCloud: new WordCloudSession(cloudRepository),
     nodePalette: new NodePalette(window.localStorage),
     nodes: new NodesSession(nodeRepository),
