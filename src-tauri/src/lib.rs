@@ -4,6 +4,7 @@ mod diary_commands;
 mod diary_storage;
 mod error;
 mod external_link;
+mod fonts;
 mod nodes_commands;
 mod nodes_storage;
 mod platform;
@@ -31,6 +32,10 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            fonts::list_fonts,
+            fonts::read_font,
+            fonts::import_font,
+            fonts::remove_font,
             sparks::read_sparks,
             sparks::save_sparks,
             word_cloud::read_word_cloud,

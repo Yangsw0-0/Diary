@@ -1,6 +1,12 @@
+import type { FontLibrary } from '@/application/FontLibrary'
+import type { SparkSession } from '@/application/SparkSession'
+import type { SparkPalette } from '@/application/SparkPalette'
 import type { NodePalette } from '@/application/NodePalette'
 import type { AppearanceValues } from '@/application/AppearancePreferences'
 export interface SettingsPanelProps {
+  fonts?: FontLibrary | undefined
+  spark?: SparkSession | undefined
+  sparkPalette?: SparkPalette | undefined
   nodePalette?: NodePalette | undefined
   root: string | undefined
   choosingRoot: boolean

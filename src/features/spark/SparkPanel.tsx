@@ -1,57 +1,30 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Plus, Sparkles, Trash2, X } from 'lucide-react'
+import { Plus, Sparkles, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SaveIndicator } from '@/shared/SaveIndicator'
 import { useNavigation } from '@/shared/NavigationContext'
 import type { SparkSession } from '@/application/SparkSession'
-import type { SparkProperty } from '@/domain/Spark'
+import { SparkCard } from './SparkCard'
+import { SparkPropertyInput } from './SparkPropertyInput'
+import { SparkPalette } from '@/application/SparkPalette'
 import './spark.css'
 
-function PropertyName({
-  property,
-  commit,
-  disabled,
-}: {
-  property: SparkProperty
-  commit: (name: string) => void
-  disabled: boolean
-}) {
-  const [name, setName] = useState(property.name)
-  const focused = useRef(false)
-  useEffect(() => {
-    if (!focused.current) setName(property.name)
-  }, [property.name])
-  return (
-    <input
-      disabled={disabled}
-      aria-label={`属性名称 ${property.name}`}
-      value={name}
-      maxLength={40}
-      onFocus={() => {
-        focused.current = true
-      }}
-      onChange={(e) => {
-        const next = e.target.value
-        setName(next)
-        if (next.trim()) commit(next)
-      }}
-      onBlur={() => {
-        focused.current = false
-        commit(name)
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') e.currentTarget.blur()
-      }}
-    />
-  )
-}
 export function SparkPanel({
   session,
   active = true,
+  palette,
 }: {
   session: SparkSession
+  palette?: SparkPalette
   active?: boolean
 }) {
+  const [fallbackPalette] = useState(() => palette ?? new SparkPalette(window.localStorage))
+  const colors = useSyncExternalStore(
+    (palette ?? fallbackPalette).subscribe,
+    (palette ?? fallbackPalette).getSnapshot,
+  )
+  const [deleting, setDeleting] = useState(false),
+    [saving, setSaving] = useState(false)
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot),
     navigation = useNavigation()
   const [notice, setNotice] = useState<string | null>(null),
@@ -81,9 +54,10 @@ export function SparkPanel({
     window.addEventListener('keydown', save)
     return () => window.removeEventListener('keydown', save)
   }, [active, session])
+  const restoreScroll = navigation.restoreScroll
   useEffect(() => {
-    if (active && snapshot.loaded) navigation.restoreScroll()
-  }, [active, id, snapshot.loaded, navigation.restoreScroll])
+    if (active && snapshot.loaded) restoreScroll()
+  }, [active, id, snapshot.loaded, restoreScroll])
   const ready = snapshot.loaded && !snapshot.loading && !snapshot.blocked
   const run = (operation: () => void) => {
     try {
@@ -111,11 +85,12 @@ export function SparkPanel({
       onCompositionEndCapture={() => session.setComposing(false)}
     >
       <header className="spark-header">
-        <div>
-          <p className="eyebrow">SPARK</p>
-          <h1>{id ? '灵感详情' : '灵感'}</h1>
-          <p className="workspace-status">{id ? '在卡片中整理一条想法' : '随手记下闪过的想法'}</p>
-        </div>
+        {!id && (
+          <div>
+            <p className="eyebrow">SPARK</p>
+            <h1>灵感</h1>
+          </div>
+        )}
         <div className="spark-actions">
           <SaveIndicator
             state={state}
@@ -125,11 +100,19 @@ export function SparkPanel({
           />
           {id ? (
             <Button
-              variant="ghost"
-              aria-label="返回灵感列表"
-              onClick={() => void navigation.openSpark(null)}
+              disabled={saving || !ready}
+              onClick={() => {
+                if (saving) return
+                setSaving(true)
+                void session
+                  .flush()
+                  .then(async (ok) => {
+                    if (ok) await navigation.openSpark(null)
+                  })
+                  .finally(() => setSaving(false))
+              }}
             >
-              <X />
+              保存
             </Button>
           ) : (
             <Button
@@ -220,35 +203,28 @@ export function SparkPanel({
           </div>
           <aside className="spark-properties" aria-label="灵感属性">
             <h2>属性</h2>
+            <p className="workspace-status">属性定义与类型在设置 → 灵感属性中管理。</p>
             {note.properties.map((p) => (
               <div className="spark-property" key={p.id}>
-                <PropertyName
-                  disabled={!ready}
+                <label>
+                  {p.name}
+                  {snapshot.document.definitions.find((d) => d.id === p.definitionId)?.archived
+                    ? '（已停用）'
+                    : ''}
+                </label>
+                <SparkPropertyInput
                   property={p}
-                  commit={(name) =>
-                    run(() =>
-                      session.edit(note.id, {
-                        properties: note.properties.map((x) =>
-                          x.id === p.id ? { ...x, name } : x,
-                        ),
-                      }),
-                    )
-                  }
-                />
-                <input
-                  aria-label={`属性值 ${p.name}`}
-                  value={p.value}
-                  maxLength={500}
                   disabled={!ready}
-                  onChange={(e) =>
+                  onChange={(value) =>
                     run(() =>
                       session.edit(note.id, {
                         properties: note.properties.map((x) =>
-                          x.id === p.id ? { ...x, value: e.target.value } : x,
+                          x.id === p.id ? { ...x, value } : x,
                         ),
                       }),
                     )
                   }
+                  onPreserve={() => run(() => session.preserveAsText(note.id, p))}
                 />
                 <Button
                   variant="ghost"
@@ -271,72 +247,56 @@ export function SparkPanel({
               onSubmit={(e) => {
                 e.preventDefault()
                 run(() => {
-                  session.edit(note.id, {
-                    properties: [
-                      ...note.properties,
-                      { id: crypto.randomUUID(), name: property, value: '' },
-                    ],
-                  })
+                  session.attach(note.id, property)
                   setProperty('')
                 })
               }}
             >
-              <input
-                aria-label="新属性名称"
-                placeholder="新属性名称"
+              <select
+                aria-label="选择已有属性"
                 value={property}
-                maxLength={40}
-                disabled={!ready}
                 onChange={(e) => setProperty(e.target.value)}
-              />
-              <Button variant="outline" disabled={!ready} type="submit">
-                <Plus />
+                disabled={!ready}
+              >
+                <option value="">选择已有属性</option>
+                {snapshot.document.definitions
+                  .filter(
+                    (d) => !d.archived && !note.properties.some((p) => p.definitionId === d.id),
+                  )
+                  .map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+              </select>
+              <Button variant="outline" disabled={!ready || !property}>
                 添加属性
               </Button>
+              <p className="workspace-status">增删本条属性会记住下一条的默认结构；不复制填写值。</p>
             </form>
-            <Button
-              variant="ghost"
-              className="spark-delete"
-              disabled={!ready}
-              onClick={() => {
-                if (
-                  window.confirm(
-                    `删除灵感「${note.title || '未命名灵感'}」？此操作会在保存后移除记录。`,
-                  )
-                )
-                  run(() => {
-                    session.remove(note.id)
-                    void navigation.openSpark(null)
-                  })
-              }}
-            >
-              <Trash2 />
-              删除灵感…
-            </Button>
           </aside>
         </div>
       ) : (
         !id && (
           <div className="spark-board">
-            {snapshot.document.notes.map((n, i) => (
-              <button
+            {snapshot.document.notes.map((n) => (
+              <SparkCard
                 key={n.id}
-                className="spark-card"
-                style={{ '--spark-tilt': `${i % 2 ? 0.4 : -0.4}deg` } as React.CSSProperties}
-                onClick={() => void navigation.openSpark(n.id)}
-              >
-                <h2>{n.title || '未命名灵感'}</h2>
-                <dl>
-                  {n.properties
-                    .filter((p) => p.value.trim())
-                    .map((p) => (
-                      <div key={p.id} title={`${p.name}：${p.value}`}>
-                        <dt>{p.name}</dt>
-                        <dd>{p.value}</dd>
-                      </div>
-                    ))}
-                </dl>
-              </button>
+                note={n}
+                colors={colors}
+                disabled={deleting || !ready}
+                onOpen={() => void navigation.openSpark(n.id)}
+                onColor={(colorSlot) => run(() => session.edit(n.id, { colorSlot }))}
+                onDelete={() => {
+                  if (
+                    deleting ||
+                    !window.confirm(`删除灵感“${n.title || '未命名灵感'}”？此操作需要保存后生效。`)
+                  )
+                    return
+                  setDeleting(true)
+                  void session.removeAndSave(n.id).finally(() => setDeleting(false))
+                }}
+              />
             ))}
             {!snapshot.document.notes.length && !snapshot.loading && (
               <div className="spark-empty">

@@ -26,12 +26,13 @@ it('persists add/edit/property removal/deletion and restores after restart witho
   const id = s.add(),
     note = s.getSnapshot().document.notes[0]!
   expect(note.properties.map((p) => p.name)).toEqual(['日期', '分类', '重要度'])
+  const definitionId = s.define({ name: '关键词', type: 'text', options: [] })
   s.edit(id, {
     title: '很长的想法标题',
     body: '正文\n'.repeat(1000),
     properties: [
       ...note.properties.filter((p) => p.name !== '重要度'),
-      { id: 'custom', name: '关键词', value: '成长' },
+      { id: 'custom', definitionId, name: '关键词', type: 'text', options: [], value: '成长' },
     ],
   })
   await vi.advanceTimersByTimeAsync(800)
@@ -42,8 +43,8 @@ it('persists add/edit/property removal/deletion and restores after restart witho
   expect(() =>
     s.edit(id, {
       properties: [
-        { id: 'x', name: 'A', value: '' },
-        { id: 'y', name: ' a ', value: '重复' },
+        { ...note.properties[0]!, id: 'x', name: 'A', value: '' },
+        { ...note.properties[1]!, id: 'y', name: ' a ', value: '重复' },
       ],
     }),
   ).toThrow('重复')

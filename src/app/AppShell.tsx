@@ -1,3 +1,5 @@
+import type { FontLibrary } from '@/application/FontLibrary'
+import type { SparkPalette } from '@/application/SparkPalette'
 import type { SparkSession } from '@/application/SparkSession'
 import type { WordCloudSession } from '@/application/WordCloudSession'
 import type { NodePalette } from '@/application/NodePalette'
@@ -30,6 +32,8 @@ const MAX_LIST_WIDTH = 420
 const MIN_DETAIL_WIDTH = 300
 
 interface AppShellProps {
+  readonly fonts?: FontLibrary
+  readonly sparkPalette?: SparkPalette
   readonly spark?: SparkSession
   readonly wordCloud?: WordCloudSession
   readonly nodePalette?: NodePalette
@@ -55,6 +59,8 @@ interface AppShellProps {
 export function AppShell({
   registry,
   spark,
+  sparkPalette,
+  fonts,
   nodes,
   wordCloud,
   nodePalette,
@@ -128,6 +134,14 @@ export function AppShell({
       ?.querySelectorAll<HTMLElement>('.milkdown-block-handle')
       .forEach((handle) => handle.setAttribute('data-show', 'false'))
   }, [appearance?.lineHeight, appearance?.letterSpacing])
+  useEffect(() => {
+    const hide = () => {
+      hideBlockControls()
+      window.dispatchEvent(new Event('resize'))
+    }
+    window.addEventListener('diary-fonts-changed', hide)
+    return () => window.removeEventListener('diary-fonts-changed', hide)
+  }, [])
   const [fallbackStatistics] = useState(() => new DiaryStatistics())
   const statisticsService = sharedStatistics ?? fallbackStatistics
   const statistics = useMemo(
@@ -399,6 +413,9 @@ export function AppShell({
           )}
           {settingsOpen && (
             <SettingsPanel
+              fonts={fonts}
+              spark={spark}
+              sparkPalette={sparkPalette}
               nodePalette={nodePalette}
               root={root}
               choosingRoot={!!choosingRoot}

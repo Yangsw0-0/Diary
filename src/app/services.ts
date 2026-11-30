@@ -1,3 +1,6 @@
+import { FontLibrary } from '@/application/FontLibrary'
+import { TauriFontGateway } from '@/infrastructure/TauriFontGateway'
+import { SparkPalette } from '@/application/SparkPalette'
 import { SparkSession } from '@/application/SparkSession'
 import type { SparkRepository } from '@/domain/SparkRepository'
 import { TauriSparkRepository } from '@/infrastructure/TauriSparkRepository'
@@ -23,6 +26,8 @@ import { AttachmentService, type AttachmentGateway } from '@/application/Attachm
 import { TauriAttachmentGateway } from '@/infrastructure/TauriAttachmentGateway'
 
 export interface AppServices {
+  fonts: FontLibrary
+  sparkPalette: SparkPalette
   spark: SparkSession
   wordCloud: WordCloudSession
   nodePalette: NodePalette
@@ -49,6 +54,8 @@ export function createServices(
   const tagIndex = new TagIndex(extractor)
   const diary = new DiaryService(repository, tagIndex, extractor, () => documents.clear())
   return {
+    fonts: new FontLibrary(new TauriFontGateway(), window.localStorage),
+    sparkPalette: new SparkPalette(window.localStorage),
     spark: new SparkSession(sparkRepository),
     wordCloud: new WordCloudSession(cloudRepository),
     nodePalette: new NodePalette(window.localStorage),

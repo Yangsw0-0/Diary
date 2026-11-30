@@ -2,7 +2,16 @@ import type { Root } from 'mdast'
 
 /** Display-only AST transform. Code, escaped text and original Markdown stay untouched. */
 export function tagMarkdown() {
-  return (tree: Root) => {
+  return (tree: Root, file: { value?: unknown } = {}) => {
+    const source = typeof file.value === 'string' ? file.value : ''
+    for (const node of tree.children) {
+      if (node.type !== 'paragraph') continue
+      const offset = node.position?.start.offset
+      if (offset === undefined) continue
+      const start = source.lastIndexOf('\n', offset - 1) + 1
+      const prefix = source.slice(start, offset)
+      if (/^ {1,3}$/.test(prefix)) node.children.unshift({ type: 'text', value: prefix })
+    }
     type DisplayNode = { type: string; value?: string; children?: DisplayNode[] }
     const clean = (node: DisplayNode) => {
       if (!node.children || node.type === 'code' || node.type === 'inlineCode') return

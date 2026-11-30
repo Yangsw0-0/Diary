@@ -115,7 +115,11 @@ export function createApp(
     layout: 'canvas',
     detailLabel: '灵感便签',
     Detail: (props: { active?: boolean }) =>
-      createElement(SparkPanel, { session: services.spark, active: props.active ?? true }),
+      createElement(SparkPanel, {
+        palette: services.sparkPalette,
+        session: services.spark,
+        active: props.active ?? true,
+      }),
   })
   registry.validate()
   return { services, registry }

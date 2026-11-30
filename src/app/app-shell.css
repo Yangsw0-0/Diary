@@ -1997,3 +1997,47 @@
   overflow-anchor: none;
   scroll-behavior: auto;
 }
+/* Shared content typography; UI controls keep the independent UI stack. */
+.diary-crepe-root .milkdown {
+  --crepe-font-default: var(--diary-content-font);
+  --crepe-font-title: var(--diary-content-font);
+}
+.diary-crepe-root .milkdown .ProseMirror,
+.diary-crepe-root .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6, p, li, blockquote, table),
+.tag-section-content {
+  font-family: var(--diary-content-font);
+}
+.diary-crepe-root .milkdown .ProseMirror :is(pre, code),
+.tag-section-content :is(pre, code) {
+  font-family: ui-monospace, monospace;
+  letter-spacing: normal;
+}
+.tag-section-content {
+  line-height: var(--diary-text-line-height, 1.7);
+  letter-spacing: var(--diary-text-letter-spacing, 0px);
+}
+.tag-section-content :is(p, li, blockquote, td, th) {
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+.tag-section-content p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tag-section-content pre {
+  line-height: 1.6;
+  letter-spacing: normal;
+  white-space: pre;
+}
+.diary-crepe-root
+  .milkdown
+  :is(
+    button,
+    .milkdown-toolbar,
+    .milkdown-slash-menu,
+    .milkdown-block-handle,
+    .milkdown-link-tooltip,
+    .milkdown-table-tooltip
+  ) {
+  font-family: var(--diary-ui-font);
+}

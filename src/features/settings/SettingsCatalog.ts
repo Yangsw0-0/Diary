@@ -1,3 +1,5 @@
+import { FontSettings } from './FontSettings'
+import { SparkSettings } from './SparkSettings'
 import type { ComponentType } from 'react'
 import { BookOpenText, FolderOpen, Palette, Type, type LucideIcon } from 'lucide-react'
 import type { SettingsContentProps } from './settingsTypes'
@@ -49,6 +51,20 @@ export const defaultSettingsCatalog = new SettingsCatalog([
     description: '调整正文排版，让阅读与编辑更舒适。',
     Icon: Type,
     Content: ReadingSettings,
+  },
+  {
+    id: 'spark',
+    label: '灵感属性',
+    description: '管理属性定义、类型、候选项和新便签默认结构。',
+    Icon: Palette,
+    Content: SparkSettings,
+  },
+  {
+    id: 'fonts',
+    label: '字体',
+    description: '分别设置界面、内容字体，或导入离线字体文件。',
+    Icon: Type,
+    Content: FontSettings,
   },
   {
     id: 'storage',

@@ -25,6 +25,11 @@ export function AppRoot({ registry, services }: AppRootProps) {
   const [appearance, setAppearance] = useState(() =>
     AppearancePreferences.load(window.localStorage),
   )
+  useEffect(() => {
+    services.fonts.apply()
+    if (status?.root) void services.fonts.load(status.root)
+    return () => services.fonts.reset()
+  }, [services.fonts, status?.root])
   const theme = status?.theme ?? 'light'
 
   useEffect(() => {
@@ -216,6 +221,8 @@ export function AppRoot({ registry, services }: AppRootProps) {
   return (
     <>
       <AppShell
+        fonts={services.fonts}
+        sparkPalette={services.sparkPalette}
         spark={services.spark}
         wordCloud={services.wordCloud}
         nodePalette={services.nodePalette}

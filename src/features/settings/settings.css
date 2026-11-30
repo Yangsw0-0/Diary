@@ -200,3 +200,44 @@
     gap: 16px;
   }
 }
+.settings-content input:not([type='range']):not([type='color']):not([type='checkbox']),
+.settings-content select,
+.settings-content textarea {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px;
+}
+.spark-definition {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 12px;
+}
+.spark-definition label,
+.font-entry {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.spark-definition label,
+.settings-content label:has(select) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.spark-definition textarea {
+  display: block;
+  width: 100%;
+}
+.font-entry {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  width: 100%;
+}
+.font-entry p {
+  margin: 10px 0;
+  font-size: 18px;
+}

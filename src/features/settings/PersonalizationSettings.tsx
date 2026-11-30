@@ -1,3 +1,5 @@
+import { useState, useSyncExternalStore } from 'react'
+import { SparkPalette } from '@/application/SparkPalette'
 import { Button } from '@/components/ui/button'
 import type { SettingsContentProps } from './settingsTypes'
 import { Moon, Sun } from 'lucide-react'
@@ -12,7 +14,11 @@ export function PersonalizationSettings({
   onSaveAppearance,
   nodePalette,
   nodeColors,
+  sparkPalette,
 }: SettingsContentProps) {
+  const [fallback] = useState(() => sparkPalette ?? new SparkPalette(window.localStorage))
+  const palette = sparkPalette ?? fallback
+  const sparkColors = useSyncExternalStore(palette.subscribe, palette.getSnapshot)
   return (
     <>
       <div className="settings-card">
@@ -135,6 +141,31 @@ export function PersonalizationSettings({
           >
             恢复节点默认色
           </Button>
+        </div>
+      </div>
+      <div className="settings-card">
+        <div>
+          <h3>便签背景颜色</h3>
+          <p>六个独立槽位，修改后同槽便签同步更新；与颜色类型属性的值无关。</p>
+        </div>
+        <div className="settings-colors">
+          {sparkColors.map((color, index) => (
+            <label key={index}>
+              背景 {index + 1}
+              <input
+                type="color"
+                aria-label={`便签背景槽位 ${index + 1}`}
+                value={color}
+                onChange={(e) => {
+                  try {
+                    palette.setColor(index, e.target.value)
+                  } catch (error) {
+                    onError(String(error))
+                  }
+                }}
+              />
+            </label>
+          ))}
         </div>
       </div>
     </>

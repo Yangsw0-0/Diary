@@ -1,6 +1,13 @@
-import { decodeSpark, emptySpark, type SparkDocument, type SparkNote } from '@/domain/Spark'
+import {
+  decodeSpark,
+  emptySpark,
+  type SparkDocument,
+  type SparkNote,
+  type SparkDefinition,
+  type SparkProperty,
+} from '@/domain/Spark'
 import type { SparkRepository } from '@/domain/SparkRepository'
-import { todayDate } from './DiarySession'
+import { propertyKey } from '@/domain/Spark'
 export interface SparkSnapshot {
   readonly document: SparkDocument
   readonly loaded: boolean
@@ -102,28 +109,167 @@ export class SparkSession {
   add(): string {
     const id = crypto.randomUUID(),
       now = new Date().toISOString()
-    const properties = [
-      ['日期', todayDate().toString()],
-      ['分类', ''],
-      ['重要度', '普通'],
-    ].map(([name, value]) => ({ id: crypto.randomUUID(), name: name!, value: value! }))
+    const properties = this.snapshot.document.defaultDefinitionIds.map((definitionId) => {
+      const d = this.snapshot.document.definitions.find((x) => x.id === definitionId)!
+      return {
+        id: crypto.randomUUID(),
+        definitionId,
+        name: d.name,
+        type: d.type,
+        options: d.options,
+        value: '',
+      }
+    })
     this.change({
       ...this.snapshot.document,
       notes: [
-        { id, title: '', body: '', properties, createdAt: now, updatedAt: now },
+        { id, title: '', body: '', properties, colorSlot: 0, createdAt: now, updatedAt: now },
         ...this.snapshot.document.notes,
       ],
     })
     return id
   }
-  edit(id: string, patch: Partial<Pick<SparkNote, 'title' | 'body' | 'properties'>>): void {
-    if (!this.snapshot.document.notes.some((n) => n.id === id)) throw Error('灵感已不存在')
+  edit(
+    id: string,
+    patch: Partial<Pick<SparkNote, 'title' | 'body' | 'properties' | 'colorSlot'>>,
+  ): void {
+    const current = this.snapshot.document.notes.find((n) => n.id === id)
+    if (!current) throw Error('灵感已不存在')
+    const structureChanged =
+      patch.properties &&
+      (patch.properties.length !== current.properties.length ||
+        patch.properties.some(
+          (p, i) =>
+            p.definitionId !== current.properties[i]?.definitionId ||
+            p.type !== current.properties[i]?.type,
+        ))
     this.change({
       ...this.snapshot.document,
+      ...(patch.properties && structureChanged
+        ? {
+            defaultDefinitionIds: patch.properties
+              .filter(
+                (p) =>
+                  !this.snapshot.document.definitions.find((d) => d.id === p.definitionId)
+                    ?.archived,
+              )
+              .map((p) => p.definitionId),
+          }
+        : {}),
       notes: this.snapshot.document.notes.map((n) =>
         n.id === id ? { ...n, ...patch, updatedAt: new Date().toISOString() } : n,
       ),
     })
+  }
+  define(input: Omit<SparkDefinition, 'id' | 'archived'>): string {
+    const id = crypto.randomUUID()
+    this.change({
+      ...this.snapshot.document,
+      definitions: [...this.snapshot.document.definitions, { ...input, id, archived: false }],
+    })
+    return id
+  }
+  updateDefinition(
+    id: string,
+    patch: Partial<Pick<SparkDefinition, 'name' | 'type' | 'options'>>,
+  ): void {
+    const d = this.snapshot.document.definitions.find((x) => x.id === id)
+    if (!d || d.archived) throw Error('属性定义不存在或已停用')
+    const next = { ...d, ...(patch.type && patch.type !== d.type ? { options: [] } : {}), ...patch }
+    this.change({
+      ...this.snapshot.document,
+      definitions: this.snapshot.document.definitions.map((x) => (x.id === id ? next : x)),
+      notes: this.snapshot.document.notes.map((n) => ({
+        ...n,
+        properties: n.properties.map((p) =>
+          p.definitionId === id
+            ? { ...p, name: next.name, type: next.type, options: next.options }
+            : p,
+        ),
+      })),
+    })
+  }
+  setDefault(id: string, enabled: boolean): void {
+    const defaults = this.snapshot.document.defaultDefinitionIds.filter((x) => x !== id)
+    this.change({
+      ...this.snapshot.document,
+      defaultDefinitionIds: enabled ? [...defaults, id] : defaults,
+    })
+  }
+  archiveDefinition(id: string): void {
+    this.change({
+      ...this.snapshot.document,
+      definitions: this.snapshot.document.definitions.map((d) =>
+        d.id === id ? { ...d, archived: true } : d,
+      ),
+      defaultDefinitionIds: this.snapshot.document.defaultDefinitionIds.filter((x) => x !== id),
+    })
+  }
+  attach(noteId: string, definitionId: string): void {
+    const note = this.snapshot.document.notes.find((x) => x.id === noteId),
+      d = this.snapshot.document.definitions.find((x) => x.id === definitionId && !x.archived)
+    if (!note || !d || note.properties.some((p) => p.definitionId === definitionId))
+      throw Error('无法添加这个属性')
+    this.edit(noteId, {
+      properties: [
+        ...note.properties,
+        {
+          id: crypto.randomUUID(),
+          definitionId,
+          name: d.name,
+          type: d.type,
+          options: d.options,
+          value: '',
+        },
+      ],
+    })
+  }
+  preserveAsText(noteId: string, property: SparkProperty): void {
+    const document = this.snapshot.document,
+      note = document.notes.find((x) => x.id === noteId)
+    if (!note) return
+    let number = 1,
+      name: string
+    do {
+      name = Array.from(property.name).slice(0, 28).join('') + '（原值' + number++ + '）'
+    } while (document.definitions.some((d) => propertyKey(d.name) === propertyKey(name)))
+    const definition: SparkDefinition = {
+      id: crypto.randomUUID(),
+      name,
+      type: 'text',
+      options: [],
+      archived: false,
+    }
+    const properties = note.properties.map((p) =>
+      p.id === property.id
+        ? { ...p, definitionId: definition.id, name, type: 'text' as const, options: [] }
+        : p,
+    )
+    this.change({
+      ...document,
+      definitions: [...document.definitions, definition],
+      notes: document.notes.map((n) => (n.id === noteId ? { ...n, properties } : n)),
+      defaultDefinitionIds: properties
+        .filter((p) => !document.definitions.find((d) => d.id === p.definitionId)?.archived)
+        .map((p) => p.definitionId),
+    })
+  }
+  async removeAndSave(id: string): Promise<boolean> {
+    const index = this.snapshot.document.notes.findIndex((n) => n.id === id),
+      note = this.snapshot.document.notes[index]
+    if (!note) return false
+    const epoch = this.epoch
+    this.remove(id)
+    if (await this.flush()) return true
+    if (epoch === this.epoch && !this.snapshot.document.notes.some((n) => n.id === id)) {
+      const error = this.snapshot.error,
+        notes = [...this.snapshot.document.notes]
+      notes.splice(Math.min(index, notes.length), 0, note)
+      this.change({ ...this.snapshot.document, notes })
+      clearTimeout(this.timer)
+      this.publish({ error: '删除未保存，便签已恢复。' + (error ?? '请重试保存') })
+    }
+    return false
   }
   remove(id: string): void {
     this.change({

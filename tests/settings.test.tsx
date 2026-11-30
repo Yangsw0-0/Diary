@@ -25,6 +25,8 @@ it('groups related controls and uses keyboard category navigation without changi
   expect(screen.getByRole('slider', { name: '行间距' })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: '节点颜色' })).not.toBeInTheDocument()
   await user.keyboard('{ArrowDown}')
+  expect(screen.getByRole('tab', { name: '灵感属性' })).toHaveFocus()
+  await user.keyboard('{ArrowDown}{ArrowDown}')
   expect(screen.getByRole('tab', { name: '文件与存储' })).toHaveFocus()
   expect(screen.getByRole('tabpanel', { name: '文件与存储' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: '更换文件夹' }))

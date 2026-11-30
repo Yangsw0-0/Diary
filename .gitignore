@@ -31,3 +31,7 @@ settings.json
 
 # Independent workspace inspiration content
 /Spark.json
+
+# User-imported offline fonts
+/.diary-fonts/
+/Spark.v1-*.backup.json

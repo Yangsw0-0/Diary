@@ -6,7 +6,7 @@ export function ReadingSettings({ appearance, onSaveAppearance }: SettingsConten
       <div className="settings-card">
         <div>
           <h3>正文排版</h3>
-          <p>调整日记正文的行间距和字间距，编辑与相邻日记预览保持一致。</p>
+          <p>调整日记、标签正文及灵感正文的行间距和字间距，共享阅读排版。</p>
         </div>
         <div className="settings-typography">
           <label>
