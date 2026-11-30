@@ -14,4 +14,4 @@
 
 SHA-256：`3f2f94b88f1f3e219ea2f4a7bf64d1a2c73ca4289d2f3ee692c5aa8fd5407284`。
 
-[GitHub发布页](https://github.com/Yangsw0-0/Diary/releases/tag/v1.10.0)；远端校验及CI结果发布后记录。
+[GitHub发布页](https://github.com/Yangsw0-0/Diary/releases/tag/v1.10.0)。源码提交 `1fc599e`；[GitHub CI](https://github.com/Yangsw0-0/Diary/actions/runs/46371092845)前端及macOS Rust检查通过，Windows跳过。正式发布资产的大小与SHA-256均与本地一致。

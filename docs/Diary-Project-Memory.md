@@ -4,7 +4,7 @@
 
 ## 当前版本与平台
 
-- macOS Apple 芯片本轮版本为 `1.10.0`（[发布记录](./Release-1.10.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
+- macOS Apple 芯片当前已发布版本为 `1.10.0`（[发布记录](./Release-1.10.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
 - M1–M6 已完成。M7 Windows 适配的自动检查与打包已通过；**M7-07 Windows 真机安装和窗口交互验收仍待完成**。不得把 CI 成功表述为真实 Windows 设备已验收。
 - 已发布1.7.0的验证记录：前端130项、Rust26项及严格clippy通过；macOS 1.7.0 安装包已构建、ad-hoc 签名并打出 ZIP（SHA-256 见发布记录）；Windows 安装包已由 CI 构建，两个安装包的 ZIP/EXE 摘要均已核对；节点画布拖动、时间轴居中和轮盘手感仍需实际窗口复核。
 
@@ -166,3 +166,5 @@
 - SparkSession独立800ms防抖/串行保存/revision/epoch/损坏保护，原生固定路径/受限UTF8读/拒绝链接/原子写。进入模块懒读，缺文件不立即创建；板内导航不阻止失败草稿编辑，离开模块/换目录/关闭保存保护，支持显式重读/覆盖。历史记录灵感ID与滚动位置。真实内容不进Git。
 - 时间轴原40/78px偏移在120px高度时可产生-40px顶部，且只测宽不测高；现按实际高度钳制、日期/事件分开碰撞区、密集日期最少128px。浏览器测得120px时文字约在6.3–99px范围内。下方NodeWheel.tsx/NodeWheelGeometry.ts/轮盘CSS未改。
 - 前端153项、类型/格式/lint/生产构建，Rust29项与严格clippy通过。内存示例验证立即输入再新建、H2焦点/空标题复用、打字机开启、便签卡片/属性改名/亮暗/760px和120px时间轴；未读写真实日记。原生输入法、多屏和长期交互仍需实机复核。参考资料和实现取舍见Spark-Implementation-Plan.md；未安装新依赖或复制外部代码。
+
+- 1.10.0源码1fc599e，[CI](https://github.com/Yangsw0-0/Diary/actions/runs/46371092845)前端/macOS通过、Windows跳过；[正式发布](https://github.com/Yangsw0-0/Diary/releases/tag/v1.10.0)macOS ZIP与本地releases/v1.10.0摘要一致，版本/签名/ZIP完整性核对通过。Windows维持1.7.0。
