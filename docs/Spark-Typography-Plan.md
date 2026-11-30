@@ -20,3 +20,10 @@
 - 实际FontFace加载项目既有Geist WOFF2；UI选择等宽、内容选择衬线/导入字体时，导航与正文computed font-family分离，中文由系统回退。没有下载或提交用户字体。
 - 首次v1→v2保存前保留原文Spark.v1-<revision>.backup.json，备份拒绝链接/覆盖，已有备份内容须一致；文件上限16MiB，为迁移元数据留空间。
 - 原生macOS文件/日期/颜色选择器、中文输入法、多屏高DPI与长时间使用尚需实际窗口核对。未访问或迁移真实日记、灵感；不改节点轮盘，不构建Windows。
+
+## 主要文件职责
+
+- `src/domain/Spark.ts`：v1→v2内存迁移、定义/属性快照/默认结构、类型和值校验；`src/application/SparkSession.ts`：串行保存、结构继承、定义协调及删除失败恢复；`src-tauri/src/sparks.rs`：revision、原文备份与原子写。
+- `src/features/spark/SparkCard.tsx`、`SparkPropertyInput.tsx`、`SparkPanel.tsx`：卡片几何/菜单/选色、类型输入、详情保存流程；`features/settings/SparkSettings.tsx`集中管理定义，`SparkPalette.ts`负责独立六槽偏好。
+- `FontPreferences.ts`隔离UI/内容选择，`FontLibrary.ts`协调字体网关与加载/回退/生命周期，`TauriFontGateway.ts`解码IPC与错误，`src-tauri/src/fonts.rs`负责受限离线字体文件。`FontSettings.tsx`只呈现和调用接口。
+- `features/tags/tagMarkdown.ts`恢复显示空格；`app/app-shell.css`共享内容排版并限制字体作用域；`SettingsCatalog.ts`注册新分类，组合根/根组件接入服务及目录生命周期。

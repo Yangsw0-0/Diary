@@ -4,7 +4,7 @@
 
 ## 当前版本与平台
 
-- macOS Apple 芯片当前已发布版本为 `1.10.0`（[发布记录](./Release-1.10.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
+- macOS Apple 芯片当前已发布版本为 `1.11.0`（[发布记录](./Release-1.11.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
 - M1–M6 已完成。M7 Windows 适配的自动检查与打包已通过；**M7-07 Windows 真机安装和窗口交互验收仍待完成**。不得把 CI 成功表述为真实 Windows 设备已验收。
 - 已发布1.7.0的验证记录：前端130项、Rust26项及严格clippy通过；macOS 1.7.0 安装包已构建、ad-hoc 签名并打出 ZIP（SHA-256 见发布记录）；Windows 安装包已由 CI 构建，两个安装包的 ZIP/EXE 摘要均已核对；节点画布拖动、时间轴居中和轮盘手感仍需实际窗口复核。
 
@@ -169,7 +169,7 @@
 
 - 1.10.0源码1fc599e，[CI](https://github.com/Yangsw0-0/Diary/actions/runs/46371092845)前端/macOS通过、Windows跳过；[正式发布](https://github.com/Yangsw0-0/Diary/releases/tag/v1.10.0)macOS ZIP与本地releases/v1.10.0摘要一致，版本/签名/ZIP完整性核对通过。Windows维持1.7.0。
 
-## 1.11.0 灵感与字体（2026-11-30，发布核对中）
+## 1.11.0 灵感与字体（2026-11-30，已发布）
 
 - Spark v2含definitions/defaultDefinitionIds与notes属性快照及colorSlot。v1按名称迁移文本定义，默认取最近修改便签，读取不落盘；首次修改保存前原文备份Spark.v1-<revision>.backup.json。保留原顺序、标题、正文、值；未知版本失败关闭。16MiB为新增元数据留空间。
 - 属性定义稳定ID关联；归档删除/移出默认不清旧值，类型/候选项变化保留不能解析的原值并可独立文本恢复。单条增删记住默认，编辑具体值不改变默认；新建不复制值。
@@ -177,3 +177,5 @@
 - FontPreferences分别存UI/内容选择；FontLibrary共享离线FontFace加载与清理，独立FontGateway。当前目录.diary-fonts存文件，SHA-256内容ID、字体签名/普通文件/链接/20MiB单个/100MiB总量/30项/工作区身份检查；无ZIP解压，不装系统字体。缺字/失效/移除回退中文系统栈，不运行时联网。偏好本机全局、文件工作区隔离。
 - 标签抽取仍用原文切片；tagMarkdown补回普通顶层段落被解析忽略的1–3个普通前导空格，全角空格原有AST保留。p用pre-wrap但pre保持pre，不改Markdown结构或文件；正文/标签共享排版变量，代码独立等宽。
 - 166项前端、31项Rust与严格clippy/生产构建通过；纯内存浏览器核对亮暗/760px/真实字体、标签computed styles和卡片交互；原生选择器、IME/多屏需实机复核。节点轮盘未修改；Windows不构建不更新。详见Spark-Typography-Plan.md、Release-1.11.0.md。
+
+- 1.11.0源码a79e35d，[CI](https://github.com/Yangsw0-0/Diary/actions/runs/46426206314)前端/macOS通过，Windows跳过；[正式发布](https://github.com/Yangsw0-0/Diary/releases/tag/v1.11.0)远端资产大小/摘要与本地releases/v1.11.0一致，版本/签名/ZIP完整性核对通过。
