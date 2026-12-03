@@ -37,8 +37,9 @@ export function AppRoot({ registry, services }: AppRootProps) {
   }, [theme])
 
   useEffect(() => {
-    document.documentElement.style.setProperty('--diary-theme-color', accentColor)
-  }, [accentColor])
+    for (const [key, value] of Object.entries(ThemePalette.tokens(accentColor, theme === 'dark')))
+      document.documentElement.style.setProperty(key, value)
+  }, [accentColor, theme])
 
   useEffect(() => {
     const root = document.documentElement.style

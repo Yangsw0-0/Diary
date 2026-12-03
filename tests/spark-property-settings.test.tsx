@@ -27,11 +27,14 @@ it('creates typed reusable definitions/options and changes default separately fr
   )
   const user = userEvent.setup()
   await user.click(screen.getByRole('tab', { name: '灵感属性' }))
-  await user.type(screen.getByLabelText('新属性定义名称'), '阶段')
-  await user.selectOptions(screen.getByLabelText('新属性定义类型'), 'list')
-  await user.click(screen.getByRole('button', { name: '新增属性定义' }))
-  await user.type(screen.getByLabelText('候选项 阶段'), '探索\n实践')
-  await user.click(screen.getByRole('button', { name: '保存候选项' }))
+  await user.click(screen.getByRole('button', { name: '新增属性' }))
+  await user.type(screen.getByLabelText('属性名称'), '阶段')
+  await user.selectOptions(screen.getByLabelText('属性类型'), 'list')
+  for (const value of ['探索', '实践']) {
+    await user.type(screen.getByLabelText('新候选项'), value)
+    await user.click(screen.getByRole('button', { name: '添加' }))
+  }
+  await user.click(screen.getByRole('button', { name: '应用更改' }))
   const definition = session.getSnapshot().document.definitions.find((d) => d.name === '阶段')!
   expect(definition.type).toBe('list')
   expect(definition.options).toEqual(['探索', '实践'])

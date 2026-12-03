@@ -1,3 +1,4 @@
+import { Input, NativeSelect } from '@/components/ui/form-controls'
 import type { SparkProperty } from '@/domain/Spark'
 import { validPropertyValue } from '@/domain/Spark'
 import { Button } from '@/components/ui/button'
@@ -26,7 +27,7 @@ export function SparkPropertyInput({
         </div>
       )}
       {p.type === 'list' || (p.type === 'color' && p.options.length) ? (
-        <select
+        <NativeSelect
           aria-label={label}
           value={
             p.type === 'color'
@@ -43,10 +44,10 @@ export function SparkPropertyInput({
               {v}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       ) : (
         <>
-          <input
+          <Input
             aria-label={label}
             disabled={disabled}
             type={p.type === 'date' ? 'date' : p.type === 'color' ? 'color' : 'text'}
@@ -67,9 +68,9 @@ export function SparkPropertyInput({
           {p.type === 'color' && (
             <>
               <span>{p.value || '未填写'}</span>
-              <button disabled={disabled} onClick={() => onChange('')}>
+              <Button variant="ghost" size="sm" disabled={disabled} onClick={() => onChange('')}>
                 清空
-              </button>
+              </Button>
             </>
           )}
         </>

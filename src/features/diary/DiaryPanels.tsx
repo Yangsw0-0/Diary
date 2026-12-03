@@ -1,3 +1,4 @@
+import { ActionMenu } from '@/shared/ActionMenu'
 import { TypewriterPreferences } from '@/application/TypewriterPreferences'
 import { TypewriterButton } from './TypewriterButton'
 import { SaveIndicator } from '@/shared/SaveIndicator'
@@ -5,6 +6,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -101,16 +103,7 @@ export function DiaryList() {
     observer.observe(list)
     return () => observer.disconnect()
   }, [selected?.date.toString(), entries])
-  useEffect(() => {
-    if (!menu) return
-    const close = () => setMenu(null)
-    window.addEventListener('pointerdown', close)
-    window.addEventListener('keydown', close)
-    return () => {
-      window.removeEventListener('pointerdown', close)
-      window.removeEventListener('keydown', close)
-    }
-  }, [menu])
+  const closeMenu = useCallback(() => setMenu(null), [])
   return (
     <>
       <div className="panel-heading">
@@ -187,6 +180,13 @@ export function DiaryList() {
                   aria-label={entry.date.toString()}
                   aria-current={selected?.date.equals(entry.date) ? 'true' : undefined}
                   onClick={() => void navigation.openDiary(entry.date)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+                      event.preventDefault()
+                      const rect = event.currentTarget.getBoundingClientRect()
+                      setMenu({ date: entry.date, x: rect.left, y: rect.bottom })
+                    }
+                  }}
                   onContextMenu={(event) => {
                     event.preventDefault()
                     setMenu({ date: entry.date, x: event.clientX, y: event.clientY })
@@ -220,12 +220,7 @@ export function DiaryList() {
         </div>
       )}
       {menu && (
-        <div
-          className="diary-context-menu"
-          role="menu"
-          style={{ left: menu.x, top: menu.y }}
-          onPointerDown={(event) => event.stopPropagation()}
-        >
+        <ActionMenu x={menu.x} y={menu.y} onClose={closeMenu}>
           <button
             type="button"
             role="menuitem"
@@ -238,7 +233,7 @@ export function DiaryList() {
           >
             删除日记…
           </button>
-        </div>
+        </ActionMenu>
       )}
     </>
   )

@@ -37,7 +37,7 @@ it('groups related controls and uses keyboard category navigation without changi
   expect(screen.getByRole('tab', { name: '帮助' })).toHaveFocus()
   await user.keyboard('{Home}')
   expect(screen.getByRole('tab', { name: '个性化' })).toHaveFocus()
-  expect(screen.getByRole('group', { name: '主题' })).toBeInTheDocument()
+  expect(screen.getByRole('radiogroup', { name: '主题' })).toBeInTheDocument()
 })
 
 it('preserves controlled appearance and shared palette values when switching categories', async () => {
@@ -54,7 +54,7 @@ it('preserves controlled appearance and shared palette values when switching cat
       appearance={{ ...AppearancePreferences.defaults, lineHeight: 2 }}
     />,
   )
-  await user.click(screen.getByRole('button', { name: '深色' }))
+  await user.click(screen.getByRole('radio', { name: '深色' }))
   expect(theme).toHaveBeenCalledWith('dark')
   await user.click(screen.getByRole('tab', { name: '编辑与阅读' }))
   expect(screen.getByRole('slider', { name: '行间距' })).toHaveValue('2')

@@ -1,8 +1,10 @@
+import { ActionMenu } from '@/shared/ActionMenu'
 import { tagMarkdown } from './tagMarkdown'
 import {
   createContext,
   useContext,
   useEffect,
+  useCallback,
   useState,
   useSyncExternalStore,
   type PropsWithChildren,
@@ -114,16 +116,6 @@ export function TagsList() {
   const [menu, setMenu] = useState<{ key: string; shown: boolean; x: number; y: number } | null>(
     null,
   )
-  useEffect(() => {
-    if (!menu) return
-    const close = () => setMenu(null)
-    window.addEventListener('pointerdown', close)
-    window.addEventListener('keydown', close)
-    return () => {
-      window.removeEventListener('pointerdown', close)
-      window.removeEventListener('keydown', close)
-    }
-  }, [menu])
   const { frequent, singleDay } = index.listGroups(visibility)
   const groupButton = (group: (typeof frequent)[number], shown: boolean) => (
     <li key={group.key}>
@@ -132,6 +124,13 @@ export function TagsList() {
         className="tag-group-button"
         aria-current={selectedKey === group.key ? 'true' : undefined}
         onClick={() => void navigation.openTag(group.key)}
+        onKeyDown={(event) => {
+          if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+            event.preventDefault()
+            const rect = event.currentTarget.getBoundingClientRect()
+            setMenu({ key: group.key, shown, x: rect.left, y: rect.bottom })
+          }
+        }}
         onContextMenu={(event) => {
           event.preventDefault()
           setMenu({ key: group.key, shown, x: event.clientX, y: event.clientY })
@@ -142,6 +141,7 @@ export function TagsList() {
       </Button>
     </li>
   )
+  const closeMenu = useCallback(() => setMenu(null), [])
   return (
     <>
       <div className="panel-heading">
@@ -177,12 +177,7 @@ export function TagsList() {
         </details>
       )}
       {menu && (
-        <div
-          className="diary-context-menu"
-          role="menu"
-          style={{ left: menu.x, top: menu.y }}
-          onPointerDown={(event) => event.stopPropagation()}
-        >
+        <ActionMenu x={menu.x} y={menu.y} onClose={closeMenu}>
           <button
             type="button"
             role="menuitem"
@@ -194,7 +189,7 @@ export function TagsList() {
           >
             {menu.shown ? '隐藏' : '显示'}
           </button>
-        </div>
+        </ActionMenu>
       )}
     </>
   )

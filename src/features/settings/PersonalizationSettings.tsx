@@ -1,3 +1,4 @@
+import { ToggleGroup } from 'radix-ui'
 import { useState, useSyncExternalStore } from 'react'
 import { SparkPalette } from '@/application/SparkPalette'
 import { Button } from '@/components/ui/button'
@@ -26,23 +27,27 @@ export function PersonalizationSettings({
           <h3>外观</h3>
           <p>选择适合阅读和写作的界面主题。</p>
         </div>
-        <div className="settings-theme" role="group" aria-label="主题">
+        <ToggleGroup.Root
+          className="settings-theme"
+          type="single"
+          value={theme}
+          aria-label="主题"
+          onValueChange={(value) => {
+            if (value)
+              void onSaveTheme?.(value as 'light' | 'dark').catch((error) =>
+                onError(error instanceof Error ? error.message : '保存主题失败'),
+              )
+          }}
+        >
           {(['light', 'dark'] as const).map((value) => (
-            <Button
-              key={value}
-              variant={theme === value ? 'default' : 'outline'}
-              aria-pressed={theme === value}
-              onClick={() =>
-                void onSaveTheme?.(value).catch((reason: unknown) =>
-                  onError(reason instanceof Error ? reason.message : '保存主题失败'),
-                )
-              }
-            >
-              {value === 'light' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-              {value === 'light' ? '浅色' : '深色'}
-            </Button>
+            <ToggleGroup.Item key={value} value={value} asChild>
+              <Button variant="outline">
+                {value === 'light' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+                {value === 'light' ? '浅色' : '深色'}
+              </Button>
+            </ToggleGroup.Item>
           ))}
-        </div>
+        </ToggleGroup.Root>
       </div>
       <div className="settings-card">
         <div>

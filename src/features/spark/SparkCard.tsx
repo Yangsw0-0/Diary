@@ -50,10 +50,11 @@ export function SparkCard({
   onDelete: () => void
   disabled: boolean
 }) {
+  const filled = note.properties.filter((p) => p.value.trim())
   const bg = colors[note.colorSlot]!,
     ink = readableInk('#242424', bg)
   const menuItem = (
-    <ContextMenu.Item disabled={disabled} className="spark-menu-item" onSelect={onDelete}>
+    <ContextMenu.Item disabled={disabled} className="ui-menu-item" onSelect={onDelete}>
       删除灵感…
     </ContextMenu.Item>
   )
@@ -71,14 +72,17 @@ export function SparkCard({
           >
             <h2>{note.title || '未命名灵感'}</h2>
             <dl>
-              {note.properties
-                .filter((p) => p.value.trim())
-                .map((p) => (
-                  <div key={p.id} title={`${p.name}：${p.value}`}>
-                    <dt>{p.name}</dt>
-                    <dd>{p.value}</dd>
-                  </div>
-                ))}
+              {filled.slice(0, 3).map((p) => (
+                <div key={p.id} title={`${p.name}：${p.value}`}>
+                  <dt>{p.name}</dt>
+                  <dd>{p.value}</dd>
+                </div>
+              ))}
+              {filled.length > 3 && (
+                <div className="spark-more-properties" title="打开便签查看全部属性">
+                  +{filled.length - 3} 项 · 打开查看
+                </div>
+              )}
             </dl>
             <Summary body={note.body} />
           </button>
@@ -92,14 +96,16 @@ export function SparkCard({
               </button>
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
-              <DropdownMenu.Content className="spark-context-menu" align="end">
-                <DropdownMenu.Item
-                  className="spark-menu-item"
-                  disabled={disabled}
-                  onSelect={onDelete}
-                >
-                  删除灵感…
-                </DropdownMenu.Item>
+              <DropdownMenu.Content className="ui-context-menu" align="end">
+                <DropdownMenu.Group>
+                  <DropdownMenu.Item
+                    className="ui-menu-item"
+                    disabled={disabled}
+                    onSelect={onDelete}
+                  >
+                    删除灵感…
+                  </DropdownMenu.Item>
+                </DropdownMenu.Group>
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
@@ -121,7 +127,9 @@ export function SparkCard({
         </div>
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
-        <ContextMenu.Content className="spark-context-menu">{menuItem}</ContextMenu.Content>
+        <ContextMenu.Content className="ui-context-menu">
+          <ContextMenu.Group>{menuItem}</ContextMenu.Group>
+        </ContextMenu.Content>
       </ContextMenu.Portal>
     </ContextMenu.Root>
   )

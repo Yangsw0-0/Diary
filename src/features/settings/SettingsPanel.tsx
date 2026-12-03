@@ -10,9 +10,12 @@ import type { SettingsPanelProps, SettingsContentProps } from './settingsTypes'
 /** Category navigation and composition only; each page owns its setting controls. */
 export function SettingsPanel({
   catalog = defaultSettingsCatalog,
+  initialCategory,
   ...props
-}: SettingsPanelProps & { catalog?: SettingsCatalog }) {
-  const [selectedId, setSelectedId] = useState(() => catalog.list()[0]!.id)
+}: SettingsPanelProps & { catalog?: SettingsCatalog; initialCategory?: string }) {
+  const [selectedId, setSelectedId] = useState(
+    () => catalog.resolve(initialCategory ?? catalog.list()[0]!.id).id,
+  )
   const [fallbackPalette] = useState(
     () => props.nodePalette ?? new NodePalette(window.localStorage),
   )

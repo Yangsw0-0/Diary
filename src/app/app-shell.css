@@ -720,11 +720,11 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #d4a53b;
+  background: var(--status-warning);
   box-shadow: 0 0 0 3px rgb(212 165 59 / 0.16);
 }
 .diary-save-indicator[data-state='saved'] .diary-save-dot {
-  background: #50a873;
+  background: var(--status-success);
   box-shadow: 0 0 0 3px rgb(80 168 115 / 0.16);
 }
 .diary-save-indicator[data-state='saving'] .diary-save-dot {
@@ -805,25 +805,7 @@
     flex-direction: column;
   }
 }
-.dark .diary-crepe-root .milkdown {
-  --crepe-color-surface: #121212;
-  --crepe-color-surface-low: #1c1c1c;
-  --crepe-color-on-surface: #d1d1d1;
-  --crepe-color-on-surface-variant: #a9a9a9;
-  --crepe-color-outline: #757575;
-  --crepe-color-primary: #b5b5b5;
-  --crepe-color-secondary: #4d4d4d;
-  --crepe-color-on-secondary: #d6d6d6;
-  --crepe-color-inverse: #e5e5e5;
-  --crepe-color-on-inverse: #2a2a2a;
-  --crepe-color-inline-code: #ff6666;
-  --crepe-color-error: #ff6666;
-  --crepe-color-hover: #232323;
-  --crepe-color-selected: #2f2f2f;
-  --crepe-color-inline-area: #2b2b2b;
-  --crepe-shadow-1: 0 1px 2px 0 rgb(255 255 255 / 0.3), 0 1px 3px 1px rgb(255 255 255 / 0.15);
-  --crepe-shadow-2: 0 1px 2px 0 rgb(255 255 255 / 0.3), 0 2px 6px 2px rgb(255 255 255 / 0.15);
-}
+
 .diary-crepe-root .milkdown .ProseMirror {
   padding: 48px 0 80px;
   line-height: var(--diary-text-line-height, 1.7);
@@ -834,13 +816,13 @@
 }
 .diary-crepe-root .milkdown .ProseMirror ::selection,
 .diary-crepe-root .milkdown .ProseMirror::selection {
-  color: #142719;
-  background: #a8d7b3;
+  color: var(--selection-foreground);
+  background: var(--selection-background);
 }
 .dark .diary-crepe-root .milkdown .ProseMirror ::selection,
 .dark .diary-crepe-root .milkdown .ProseMirror::selection {
-  color: #ffffff;
-  background: #466d9c;
+  color: var(--selection-foreground);
+  background: var(--selection-background);
 }
 .tag-completion-ghost {
   color: var(--muted-foreground);
@@ -1937,7 +1919,7 @@
   color: var(--foreground);
 }
 .node-editor input:focus-visible {
-  outline: 1px solid color-mix(in oklab, var(--foreground) 28%, transparent);
+  outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
 .node-editor p,

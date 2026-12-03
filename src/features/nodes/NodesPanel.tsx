@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button'
+import { Alert } from '@/components/ui/alert'
 import { SaveIndicator } from '@/shared/SaveIndicator'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
@@ -110,36 +112,42 @@ export function NodesPanel({
         />
       </header>
       {(snapshot.error || actionError) && (
-        <div role="alert" className="nodes-error">
+        <Alert variant="error" className="nodes-error">
           {snapshot.error || actionError}
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => {
               if (!snapshot.dirty || window.confirm('重新载入会放弃节点草稿，继续？'))
                 run(() => session.reload())
             }}
           >
             重新载入
-          </button>
+          </Button>
           {snapshot.dirty && !snapshot.blocked && (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
                 if (window.confirm('覆盖外部的节点文件？')) run(() => session.flush(true))
               }}
             >
               覆盖保存
-            </button>
+            </Button>
           )}
           {snapshot.blocked && !snapshot.dirty && (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
                 if (window.confirm('备份原文件并新建空节点文件？'))
                   run(() => session.backupAndReset())
               }}
             >
               备份损坏文件并新建
-            </button>
+            </Button>
           )}
-        </div>
+        </Alert>
       )}
       {snapshot.loading ? (
         <p role="status">正在读取节点…</p>

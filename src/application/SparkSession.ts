@@ -189,6 +189,39 @@ export class SparkSession {
       })),
     })
   }
+  configureDefinition(
+    id: string | null,
+    input: Omit<SparkDefinition, 'id' | 'archived'>,
+    includeDefault: boolean,
+  ): string {
+    const doc = this.snapshot.document,
+      key = id ?? crypto.randomUUID()
+    const previous = id ? doc.definitions.find((d) => d.id === id) : null
+    if (id && (!previous || previous.archived)) throw Error('此属性已停用或不存在，请重新打开')
+    const next: SparkDefinition = { ...input, id: key, archived: false }
+    const defaults = doc.defaultDefinitionIds.filter((x) => x !== key)
+    const defaultDefinitionIds = includeDefault
+      ? doc.defaultDefinitionIds.includes(key)
+        ? doc.defaultDefinitionIds
+        : [...defaults, key]
+      : defaults
+    this.change({
+      ...doc,
+      definitions: id
+        ? doc.definitions.map((d) => (d.id === key ? next : d))
+        : [...doc.definitions, next],
+      defaultDefinitionIds,
+      notes: doc.notes.map((n) => ({
+        ...n,
+        properties: n.properties.map((p) =>
+          p.definitionId === key
+            ? { ...p, name: next.name, type: next.type, options: next.options }
+            : p,
+        ),
+      })),
+    })
+    return key
+  }
   setDefault(id: string, enabled: boolean): void {
     const defaults = this.snapshot.document.defaultDefinitionIds.filter((x) => x !== id)
     this.change({

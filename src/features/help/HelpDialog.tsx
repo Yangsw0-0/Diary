@@ -32,7 +32,9 @@ export function HelpDialog({ onClose }: HelpDialogProps) {
     }
     if (event.key !== 'Tab') return
     const focusable = [
-      ...(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? []),
+      ...(dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]),a[href],input,select,textarea,[tabindex="0"]',
+      ) ?? []),
     ]
     const first = focusable[0]
     const last = focusable.at(-1)

@@ -89,6 +89,7 @@ export function AppShell({
   const [sidebarPeek, setSidebarPeek] = useState(false)
   const [sidebarError, setSidebarError] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsInitialCategory, setSettingsInitialCategory] = useState('personalization')
   const [listWidth, setListWidth] = useState(250)
   const [resizingList, setResizingList] = useState(false)
   const [listCollapsed, setListCollapsed] = useState(false)
@@ -236,7 +237,15 @@ export function AppShell({
   }
 
   return (
-    <NavigationContext.Provider value={navigation}>
+    <NavigationContext.Provider
+      value={{
+        ...navigation,
+        openSettings: (category = 'personalization') => {
+          setSettingsInitialCategory(category)
+          setSettingsOpen(true)
+        },
+      }}
+    >
       <div
         className="app-shell"
         data-sidebar-collapsed={sidebarCollapsed}
@@ -284,7 +293,7 @@ export function AppShell({
                   key={module.id}
                   variant="ghost"
                   className="feature-nav-button"
-                  aria-current={activeId === module.id ? 'page' : undefined}
+                  aria-current={!settingsOpen && activeId === module.id ? 'page' : undefined}
                   onClick={() => {
                     setSettingsOpen(false)
                     setDetailExpanded(false)
@@ -317,6 +326,7 @@ export function AppShell({
               className="settings-button"
               aria-current={settingsOpen ? 'page' : undefined}
               onClick={() => {
+                setSettingsInitialCategory('personalization')
                 setSettingsOpen(true)
                 setDetailExpanded(false)
               }}
@@ -413,6 +423,8 @@ export function AppShell({
           )}
           {settingsOpen && (
             <SettingsPanel
+              key={settingsInitialCategory}
+              initialCategory={settingsInitialCategory}
               fonts={fonts}
               spark={spark}
               sparkPalette={sparkPalette}

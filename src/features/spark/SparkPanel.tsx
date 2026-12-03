@@ -1,3 +1,6 @@
+import { Alert } from '@/components/ui/alert'
+import { PageToolbar } from '@/shared/UiPatterns'
+import { NativeSelect } from '@/components/ui/form-controls'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Plus, Sparkles, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -84,61 +87,59 @@ export function SparkPanel({
       onCompositionStartCapture={() => session.setComposing(true)}
       onCompositionEndCapture={() => session.setComposing(false)}
     >
-      <header className="spark-header">
-        {!id && (
-          <div>
-            <p className="eyebrow">SPARK</p>
-            <h1>灵感</h1>
-          </div>
-        )}
-        <div className="spark-actions">
-          <SaveIndicator
-            state={state}
-            label="保存灵感"
-            title={snapshot.error ?? (snapshot.dirty ? '尚未保存，点击重试' : '灵感已保存')}
-            onSave={() => void session.flush()}
-          />
-          {id ? (
-            <Button
-              disabled={saving || !ready}
-              onClick={() => {
-                if (saving) return
-                setSaving(true)
-                void session
-                  .flush()
-                  .then(async (ok) => {
-                    if (ok) await navigation.openSpark(null)
-                  })
-                  .finally(() => setSaving(false))
-              }}
-            >
-              保存
-            </Button>
-          ) : (
-            <Button
-              disabled={!ready}
-              onClick={() => {
-                if (creating.current) return
-                creating.current = true
-                try {
-                  const next = session.add()
-                  void navigation.openSpark(next).finally(() => {
+      <PageToolbar
+        title={id ? undefined : '灵感'}
+        actions={
+          <>
+            {' '}
+            <SaveIndicator
+              state={state}
+              label="保存灵感"
+              title={snapshot.error ?? (snapshot.dirty ? '尚未保存，点击重试' : '灵感已保存')}
+              onSave={() => void session.flush()}
+            />
+            {id ? (
+              <Button
+                disabled={saving || !ready}
+                onClick={() => {
+                  if (saving) return
+                  setSaving(true)
+                  void session
+                    .flush()
+                    .then(async (ok) => {
+                      if (ok) await navigation.openSpark(null)
+                    })
+                    .finally(() => setSaving(false))
+                }}
+              >
+                保存
+              </Button>
+            ) : (
+              <Button
+                disabled={!ready}
+                onClick={() => {
+                  if (creating.current) return
+                  creating.current = true
+                  try {
+                    const next = session.add()
+                    void navigation.openSpark(next).finally(() => {
+                      creating.current = false
+                    })
+                  } catch (e) {
                     creating.current = false
-                  })
-                } catch (e) {
-                  creating.current = false
-                  setNotice(e instanceof Error ? e.message : '新建失败')
-                }
-              }}
-            >
-              <Plus />
-              新建灵感
-            </Button>
-          )}
-        </div>
-      </header>
+                    setNotice(e instanceof Error ? e.message : '新建失败')
+                  }
+                }}
+              >
+                <Plus />
+                新建灵感
+              </Button>
+            )}
+          </>
+        }
+      />
       {(snapshot.error || notice) && (
-        <div className="spark-error" role="alert">
+        <Alert variant="error" className="spark-error">
           <p>{notice ?? snapshot.error}</p>
           {snapshot.error && (
             <div className="spark-actions">
@@ -164,7 +165,7 @@ export function SparkPanel({
               )}
             </div>
           )}
-        </div>
+        </Alert>
       )}
       {snapshot.loading && <p role="status">正在读取灵感…</p>}
       {id && !note && ready ? (
@@ -202,8 +203,12 @@ export function SparkPanel({
             />
           </div>
           <aside className="spark-properties" aria-label="灵感属性">
-            <h2>属性</h2>
-            <p className="workspace-status">属性定义与类型在设置 → 灵感属性中管理。</p>
+            <div className="spark-property-heading">
+              <h2>当前便签属性</h2>
+              <Button variant="ghost" size="sm" onClick={() => navigation.openSettings?.('spark')}>
+                管理属性
+              </Button>
+            </div>
             {note.properties.map((p) => (
               <div className="spark-property" key={p.id}>
                 <label>
@@ -252,7 +257,7 @@ export function SparkPanel({
                 })
               }}
             >
-              <select
+              <NativeSelect
                 aria-label="选择已有属性"
                 value={property}
                 onChange={(e) => setProperty(e.target.value)}
@@ -268,11 +273,13 @@ export function SparkPanel({
                       {d.name}
                     </option>
                   ))}
-              </select>
+              </NativeSelect>
               <Button variant="outline" disabled={!ready || !property}>
                 添加属性
               </Button>
-              <p className="workspace-status">增删本条属性会记住下一条的默认结构；不复制填写值。</p>
+              <p className="workspace-status">
+                增删后，下一条会使用同样的属性组合，填写的值不会复制。
+              </p>
             </form>
           </aside>
         </div>

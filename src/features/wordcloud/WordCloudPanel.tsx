@@ -1,3 +1,5 @@
+import { Alert } from '@/components/ui/alert'
+import { Input, NativeSelect } from '@/components/ui/form-controls'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { PanelRightClose, PanelRightOpen, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -113,7 +115,7 @@ export function WordCloudPanel({
         </div>
       </header>
       {snapshot.error && (
-        <div className="cloud-error" role="alert">
+        <Alert variant="error" className="cloud-error">
           <span>{snapshot.error}。自定义草稿仍保留，未覆盖原文件。</span>
           <Button
             variant="outline"
@@ -137,7 +139,7 @@ export function WordCloudPanel({
               覆盖保存
             </Button>
           )}
-        </div>
+        </Alert>
       )}
       <div className="cloud-layout">
         {snapshot.loaded ? (
@@ -166,7 +168,7 @@ export function WordCloudPanel({
             >
               <label htmlFor="cloud-new-word">自定义词语</label>
               <div className="cloud-add-row">
-                <input
+                <Input
                   id="cloud-new-word"
                   value={text}
                   disabled={!ready}
@@ -190,7 +192,7 @@ export function WordCloudPanel({
             <fieldset disabled={!ready} className="cloud-options">
               <legend>显示选项</legend>
               <label>
-                <input
+                <Input
                   type="checkbox"
                   checked={preferences.showTags}
                   onChange={(event) =>
@@ -200,7 +202,7 @@ export function WordCloudPanel({
                 显示已有标签
               </label>
               <label>
-                <input
+                <Input
                   type="checkbox"
                   checked={preferences.autoRotate}
                   onChange={(event) =>
@@ -211,7 +213,7 @@ export function WordCloudPanel({
               </label>
               <label>
                 球面线条
-                <select
+                <NativeSelect
                   aria-label="球面线条"
                   value={preferences.lineMode}
                   onChange={(event) =>
@@ -222,7 +224,7 @@ export function WordCloudPanel({
                   <option value="grid">经纬网格</option>
                   <option value="constellation">星座连线</option>
                   <option value="none">关闭线条</option>
-                </select>
+                </NativeSelect>
               </label>
             </fieldset>
             {snapshot.loading && <p role="status">正在读取词云…</p>}

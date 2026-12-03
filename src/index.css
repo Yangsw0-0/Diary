@@ -4,6 +4,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
+@import './styles/ui-system.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -57,33 +58,33 @@
   --diary-list-color: #8fae94;
   --diary-text-line-height: 1.7;
   --diary-text-letter-spacing: 0px;
-  --diary-brand: #27352e;
-  --diary-brand-foreground: #f6f8ef;
-  --diary-active: #e8eee8;
-  --diary-active-hover: #e1eae1;
-  --diary-active-foreground: #263a2d;
+  --diary-brand: #343434;
+  --diary-brand-foreground: #ffffff;
+  --diary-active: color-mix(in srgb, var(--diary-theme-color) 12%, white);
+  --diary-active-hover: color-mix(in srgb, var(--diary-theme-color) 20%, white);
+  --diary-active-foreground: #171717;
   --diary-list: color-mix(in srgb, var(--diary-list-color) 5%, #ffffff);
-  --diary-subtle: #8e9a8e;
-  --diary-placeholder: #f7f9f5;
-  --diary-placeholder-border: #e3e8df;
-  --diary-placeholder-icon: #8a9b8b;
-  --diary-empty-icon: #eff3ea;
-  --diary-empty-icon-foreground: #6c816e;
-  --diary-heading: #28362c;
+  --diary-subtle: #707070;
+  --diary-placeholder: var(--muted);
+  --diary-placeholder-border: var(--border);
+  --diary-placeholder-icon: var(--muted-foreground);
+  --diary-empty-icon: var(--muted);
+  --diary-empty-icon-foreground: var(--muted-foreground);
+  --diary-heading: var(--foreground);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: var(--diary-brand);
+  --primary-foreground: var(--diary-brand-foreground);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent: var(--diary-active);
+  --accent-foreground: var(--diary-active-foreground);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
@@ -105,33 +106,33 @@
 }
 
 :root:not(.dark) {
-  --diary-brand: color-mix(in srgb, var(--diary-theme-color) 32%, #152019);
+  --diary-brand: color-mix(in srgb, var(--diary-theme-color) 32%, #171717);
   --diary-active: color-mix(in srgb, var(--diary-theme-color) 22%, white);
   --diary-active-hover: color-mix(in srgb, var(--diary-theme-color) 31%, white);
-  --diary-active-foreground: color-mix(in srgb, var(--diary-theme-color) 40%, #132017);
-  --diary-subtle: color-mix(in srgb, var(--diary-theme-color) 45%, #59635a);
+  --diary-active-foreground: color-mix(in srgb, var(--diary-theme-color) 40%, #171717);
+  --diary-subtle: color-mix(in srgb, var(--diary-theme-color) 45%, #606060);
   --diary-placeholder: color-mix(in srgb, var(--diary-theme-color) 9%, white);
   --diary-placeholder-border: color-mix(in srgb, var(--diary-theme-color) 21%, white);
   --diary-empty-icon: color-mix(in srgb, var(--diary-theme-color) 17%, white);
-  --diary-empty-icon-foreground: color-mix(in srgb, var(--diary-theme-color) 57%, #29382f);
-  --diary-heading: color-mix(in srgb, var(--diary-theme-color) 25%, #1f2d23);
+  --diary-empty-icon-foreground: color-mix(in srgb, var(--diary-theme-color) 57%, #292929);
+  --diary-heading: color-mix(in srgb, var(--diary-theme-color) 25%, #202020);
   --sidebar-accent: var(--diary-active);
   --sidebar-accent-foreground: var(--diary-active-foreground);
 }
 
 .dark {
   --diary-brand: color-mix(in srgb, var(--diary-theme-color) 60%, white);
-  --diary-brand-foreground: #1d2b21;
-  --diary-active: color-mix(in srgb, var(--diary-theme-color) 23%, #1c2420);
-  --diary-active-hover: color-mix(in srgb, var(--diary-theme-color) 30%, #1c2420);
+  --diary-brand-foreground: #171717;
+  --diary-active: color-mix(in srgb, var(--diary-theme-color) 23%, #1c1c1c);
+  --diary-active-hover: color-mix(in srgb, var(--diary-theme-color) 30%, #1c1c1c);
   --diary-active-foreground: color-mix(in srgb, var(--diary-theme-color) 65%, white);
   --diary-list: color-mix(in srgb, var(--diary-list-color) 13%, #171717);
-  --diary-subtle: color-mix(in srgb, var(--diary-theme-color) 45%, #b1b8b3);
-  --diary-placeholder: color-mix(in srgb, var(--diary-theme-color) 9%, #1c2420);
-  --diary-placeholder-border: color-mix(in srgb, var(--diary-theme-color) 20%, #36403a);
-  --diary-placeholder-icon: color-mix(in srgb, var(--diary-theme-color) 50%, #a6afa9);
-  --diary-empty-icon: color-mix(in srgb, var(--diary-theme-color) 14%, #26322a);
-  --diary-empty-icon-foreground: color-mix(in srgb, var(--diary-theme-color) 65%, #dce7de);
+  --diary-subtle: color-mix(in srgb, var(--diary-theme-color) 45%, #b5b5b5);
+  --diary-placeholder: color-mix(in srgb, var(--diary-theme-color) 9%, #1c1c1c);
+  --diary-placeholder-border: color-mix(in srgb, var(--diary-theme-color) 20%, #383838);
+  --diary-placeholder-icon: color-mix(in srgb, var(--diary-theme-color) 50%, #aaaaaa);
+  --diary-empty-icon: color-mix(in srgb, var(--diary-theme-color) 14%, #262626);
+  --diary-empty-icon-foreground: color-mix(in srgb, var(--diary-theme-color) 65%, #e7e7e7);
   --diary-heading: color-mix(in srgb, var(--diary-theme-color) 18%, white);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -139,14 +140,14 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: var(--diary-brand);
+  --primary-foreground: var(--diary-brand-foreground);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --accent: var(--diary-active);
+  --accent-foreground: var(--diary-active-foreground);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);

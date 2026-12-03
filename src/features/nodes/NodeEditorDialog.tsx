@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/form-controls'
 import { useEffect, useRef, useState } from 'react'
 import type { NodeEvent } from '@/domain/NodesDocument'
 import type { NodesSession } from '@/application/NodesSession'
@@ -71,12 +73,12 @@ export function NodeEditorDialog({
         >
           <label>
             日期
-            <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
+            <Input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
           <p>同一天的事件自动归入同一个节点。</p>
           <label>
             时间概述
-            <input
+            <Input
               required
               maxLength={36}
               value={title}
@@ -121,10 +123,10 @@ export function NodeEditorDialog({
               </button>
             ))}
           <footer>
-            <button type="button" onClick={onClose}>
+            <Button variant="outline" type="button" onClick={onClose}>
               取消
-            </button>
-            <button type="submit">保存事件</button>
+            </Button>
+            <Button type="submit">保存事件</Button>
           </footer>
         </form>
       </div>

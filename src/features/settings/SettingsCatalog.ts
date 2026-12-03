@@ -55,7 +55,7 @@ export const defaultSettingsCatalog = new SettingsCatalog([
   {
     id: 'spark',
     label: '灵感属性',
-    description: '管理属性定义、类型、候选项和新便签默认结构。',
+    description: '设置便签的填写方式、可选内容和默认属性。',
     Icon: Palette,
     Content: SparkSettings,
   },

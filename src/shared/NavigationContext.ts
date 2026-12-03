@@ -19,6 +19,7 @@ export interface NavigationContextValue {
     readonly id: number
   } | null
   readonly notice: string | null
+  openSettings?(category?: string): void
   openModule(moduleId: 'diary' | 'tags' | 'nodes' | 'wordcloud' | 'spark'): Promise<boolean>
   openSpark(id: string | null): Promise<boolean>
   registerSparkViewport?(element: HTMLElement | null): void

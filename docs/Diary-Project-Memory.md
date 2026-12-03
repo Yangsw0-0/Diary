@@ -1,10 +1,11 @@
 # Diary 项目记忆
 
-> 最近核对：2026-11-30。此文件记录当前实现与验收状态；历史计划仍见[项目规划](./Diary-Project-Plan.md)，逐项进度见[进度文档](./Diary-Project-Progress.md)。
+> 最近核对：2026-12-03。此文件记录当前实现与验收状态；历史计划仍见[项目规划](./Diary-Project-Plan.md)，逐项进度见[进度文档](./Diary-Project-Progress.md)。
 
 ## 当前版本与平台
 
 - macOS Apple 芯片当前已发布版本为 `1.11.0`（[发布记录](./Release-1.11.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
+- 2026-12-03 已完成全应用 UI 统一的源码改进，尚未发布新版本；不把开发源码当作已发布安装包。设计规则、实际截图和验收边界见[统一设计规范](./Diary-Design-System.md)。
 - M1–M6 已完成。M7 Windows 适配的自动检查与打包已通过；**M7-07 Windows 真机安装和窗口交互验收仍待完成**。不得把 CI 成功表述为真实 Windows 设备已验收。
 - 已发布1.7.0的验证记录：前端130项、Rust26项及严格clippy通过；macOS 1.7.0 安装包已构建、ad-hoc 签名并打出 ZIP（SHA-256 见发布记录）；Windows 安装包已由 CI 构建，两个安装包的 ZIP/EXE 摘要均已核对；节点画布拖动、时间轴居中和轮盘手感仍需实际窗口复核。
 
@@ -13,6 +14,7 @@
 ## 架构与数据边界
 
 - 前端使用 React 19、TypeScript 和 Milkdown Crepe，桌面与文件层使用 Tauri 2、Rust。日记正文以用户选择目录中的 Markdown 文件为唯一真实来源；附件位于同一根目录的 `assets/`。Git 与发布附件不得包含真实日记、附件、缓存或 `notes/`。
+- UI 统一规范使用 `ThemePalette.tokens` 派生 primary/accent/ring 与 diary/sidebar 别名，主题强调色不再被各模块固定绿色覆盖；状态色、用户内容色与列表色独立。共享控件/弹窗/提示在 `components/ui/`，工具栏/设置行/列表菜单在 `shared/`，设计变量在 `styles/ui-system.css`。后续可见改动遵循设计规范，避免重新追加模块专属覆盖。
 - macOS 与 Windows 共用业务逻辑和日记目录结构。系统打开链接/文件、安全读取附件由 `src-tauri/src/platform/` 门面分派到 `macos.rs`、`windows.rs`。Windows 打包差异在 `src-tauri/tauri.windows.conf.json`；自动检查在 `.github/workflows/check.yml`。
 - 两个平台均无自动更新和云同步。升级安装程序不代替日记根目录备份。旧单文件日记批量导入仍是额外工作，不属于 M7。
 - 1.9.0 起日记滑动只滚动正文，不换日期；前端相邻日记手势、预览与原生AppKit阶段监听已删除。打字机模式通过ProseMirror选区更新与独立控制器平滑居中，只持久化开关于localStorage，不改Markdown。`AppearancePreferences` 独立保存列表底色、正文行距和字距于应用 WebView 的 localStorage，不改动日记 Markdown。
