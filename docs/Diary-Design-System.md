@@ -63,4 +63,4 @@
 ![简化后的灵感详情](./ui-review/spark-detail-dark.jpg)
 ![标签阅读与独立内容字体](./ui-review/tags-pink-dark.jpg)
 
-未完成的原生验收：macOS 安装窗口中的系统输入法候选/日期及颜色面板、VoiceOver、实际导入的第三方字体、Retina/跨显示器和长时间触控板手感。这些不能用浏览器与自动测试替代。本轮不发布新版本，不构建 Windows；已发布版本仍为 macOS 1.11.0 / Windows 1.7.0。
+未完成的原生验收：macOS 安装窗口中的系统输入法候选/日期及颜色面板、VoiceOver、实际导入的第三方字体、Retina/跨显示器和长时间触控板手感。这些不能用浏览器与自动测试替代。UI审查完成时未发布；随后按用户要求发布 macOS 1.12.0（见[发布记录](./Release-1.12.0.md)），Windows仍为1.7.0且不构建。

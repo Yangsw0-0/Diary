@@ -4,8 +4,8 @@
 
 ## 当前版本与平台
 
-- macOS Apple 芯片当前已发布版本为 `1.11.0`（[发布记录](./Release-1.11.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
-- 2026-12-03 已完成全应用 UI 统一的源码改进，尚未发布新版本；不把开发源码当作已发布安装包。设计规则、实际截图和验收边界见[统一设计规范](./Diary-Design-System.md)。
+- macOS Apple 芯片当前已发布版本为 `1.12.0`（[发布记录](./Release-1.12.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
+- 2026-12-03 全应用 UI 统一改进已随 macOS 1.12.0 发布。设计规则、实际截图和验收边界见[统一设计规范](./Diary-Design-System.md)。
 - M1–M6 已完成。M7 Windows 适配的自动检查与打包已通过；**M7-07 Windows 真机安装和窗口交互验收仍待完成**。不得把 CI 成功表述为真实 Windows 设备已验收。
 - 已发布1.7.0的验证记录：前端130项、Rust26项及严格clippy通过；macOS 1.7.0 安装包已构建、ad-hoc 签名并打出 ZIP（SHA-256 见发布记录）；Windows 安装包已由 CI 构建，两个安装包的 ZIP/EXE 摘要均已核对；节点画布拖动、时间轴居中和轮盘手感仍需实际窗口复核。
 
@@ -181,3 +181,10 @@
 - 166项前端、31项Rust与严格clippy/生产构建通过；纯内存浏览器核对亮暗/760px/真实字体、标签computed styles和卡片交互；原生选择器、IME/多屏需实机复核。节点轮盘未修改；Windows不构建不更新。详见Spark-Typography-Plan.md、Release-1.11.0.md。
 
 - 1.11.0源码a79e35d，[CI](https://github.com/Yangsw0-0/Diary/actions/runs/46426206314)前端/macOS通过，Windows跳过；[正式发布](https://github.com/Yangsw0-0/Diary/releases/tag/v1.11.0)远端资产大小/摘要与本地releases/v1.11.0一致，版本/签名/ZIP完整性核对通过。
+
+## 1.12.0 全应用 UI 统一（2026-12-03，已发布）
+
+- 统一主题语义、控件、菜单、焦点与错误反馈，保留状态色和独立内容/列表色；灵感属性紧凑列表与单项弹窗，原子应用、失败重试和原值保护。
+- 灵感卡片摘要/多属性层级、简化详情与固定保存栏；其他栏目及设置/帮助同步优化。无新依赖、无数据格式或偏好迁移，不改节点轮盘与特殊交互算法。
+- 174项前端、31项Rust、fmt/严格clippy和生产构建通过；UI源码da29f3c的前端/macOS CI通过。发布源码3d12853。原生窗口未完成项见统一设计规范，Windows继续1.7.0且未构建。
+- [正式发布](https://github.com/Yangsw0-0/Diary/releases/tag/v1.12.0)远端与本地大小/摘要一致；本地releases/v1.12.0/保留ZIP、应用副本和SHA256SUMS.txt。版本/arm64/签名/ZIP完整性通过，未Apple公证。摘要见Release-1.12.0.md。
