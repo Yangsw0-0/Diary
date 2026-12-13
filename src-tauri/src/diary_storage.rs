@@ -320,12 +320,25 @@ pub(crate) fn atomic_write_checked(
     check: impl FnOnce() -> Result<(), AppError>,
     create_new: bool,
 ) -> Result<(), AppError> {
+    atomic_write_with_identity(path, bytes, check, create_new, None)
+}
+
+fn atomic_write_with_identity(
+    path: &Path,
+    bytes: &[u8],
+    check: impl FnOnce() -> Result<(), AppError>,
+    create_new: bool,
+    identity_source: Option<&Path>,
+) -> Result<(), AppError> {
     let parent = path
         .parent()
         .ok_or_else(|| AppError::new("unexpected", "目标路径没有父目录"))?;
     let (temp_path, mut file) = create_temp_file(parent)?;
     let cleanup = TempCleanup(temp_path.clone());
     file.write_all(bytes).map_err(AppError::from_io)?;
+    if let Some(source) = identity_source {
+        crate::sidecars::transfer_identity(source, &temp_path)?;
+    }
     file.sync_all().map_err(AppError::from_io)?;
     drop(file);
     check()?;
@@ -389,11 +402,12 @@ pub fn save(
     let path = year_dir.join(date.file_name());
     check_expectation(&year_dir, date, &expectation)?;
     let create_new = matches!(expectation, RevisionExpectation::New);
-    atomic_write_checked(
+    atomic_write_with_identity(
         &path,
         normalized.as_bytes(),
         || check_expectation(&year_dir, date, &expectation),
         create_new,
+        (!create_new).then_some(path.as_path()),
     )?;
     let revision = revision(normalized.as_bytes());
     Ok(DiaryEntry {
@@ -433,7 +447,7 @@ pub fn rename(
     let new_dir = checked_year_dir(root, &new_date, true)?;
     let target = new_dir.join(new_date.file_name());
     let source = old_dir.join(old_date.file_name());
-    atomic_write_checked(
+    atomic_write_with_identity(
         &target,
         normalized.as_bytes(),
         || {
@@ -447,7 +461,12 @@ pub fn rename(
             check_expectation(&new_dir, &new_date, &RevisionExpectation::New)
         },
         true,
+        Some(&source),
     )?;
+    if let Err(error) = crate::sidecars::move_echo(root, old_date, &new_date) {
+        let _ = fs::remove_file(&target);
+        return Err(error);
+    }
     if let Err(error) = fs::remove_file(&source) {
         let _ = fs::remove_file(&target);
         return Err(AppError::from_io(error));

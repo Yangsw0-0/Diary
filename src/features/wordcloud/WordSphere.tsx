@@ -23,7 +23,7 @@ export function WordSphere({
   useEffect(() => {
     let disposed = false
     try {
-      const instance = new SphereRenderer(
+      const instance = new SphereRenderer<CloudWord>(
         canvas.current!,
         (word) => activate.current(word),
         setHovered,

@@ -15,8 +15,14 @@ import {
   type Vec3,
 } from './sphereMath'
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-interface Particle {
-  word: CloudWord
+export type SphereLabel = Pick<CloudWord, 'id' | 'text' | 'level'> & {
+  scale?: number
+  color?: string
+  image?: HTMLImageElement
+  imageOnly?: boolean
+}
+interface Particle<T extends SphereLabel> {
+  word: T
   from: Vec3
   to: Vec3
   start: number
@@ -24,8 +30,8 @@ interface Particle {
   leaving: boolean
   opacity: number
 }
-interface Hit {
-  word: CloudWord
+interface Hit<T extends SphereLabel> {
+  word: T
   x: number
   y: number
   width: number
@@ -33,12 +39,12 @@ interface Hit {
   alpha: number
 }
 /** Owns geometry, pointer capture, projection, animation and resource cleanup outside React. */
-export class SphereRenderer {
+export class SphereRenderer<T extends SphereLabel = CloudWord> {
   private readonly canvas: HTMLCanvasElement
   private readonly context: CanvasRenderingContext2D
-  private readonly onActivate: (word: CloudWord) => void
-  private readonly onHover: (word: CloudWord | null) => void
-  private particles: Particle[] = []
+  private readonly onActivate: (word: T) => void
+  private readonly onHover: (word: T | null) => void
+  private particles: Particle<T>[] = []
   private edges: readonly (readonly [number, number])[] = []
   private readonly grid = gridPaths()
   private orientation: Quaternion = identity
@@ -54,7 +60,7 @@ export class SphereRenderer {
   private foreground = '#26332c'
   private palette: string[] = []
   private lineColor = '#8fae94'
-  private hits: Hit[] = []
+  private hits: Hit<T>[] = []
   private frame = 0
   private last = 0
   private active = false
@@ -80,8 +86,8 @@ export class SphereRenderer {
   private labels = new Map<string, { text: string; width: number }>()
   constructor(
     canvas: HTMLCanvasElement,
-    onActivate: (word: CloudWord) => void,
-    onHover: (word: CloudWord | null) => void,
+    onActivate: (word: T) => void,
+    onHover: (word: T | null) => void,
   ) {
     this.canvas = canvas
     const context = canvas.getContext('2d')
@@ -117,6 +123,19 @@ export class SphereRenderer {
       }
     })
   }
+  focus(id: string) {
+    const particle = this.particles.find(
+      (candidate) => !candidate.leaving && candidate.word.id === id,
+    )
+    if (!particle) return
+    const [x, y, z] = particle.to
+    const n = Math.hypot(y, x, 1 + z)
+    this.orientation = n < 0.0001 ? [0, 1, 0, 0] : [y / n, -x / n, 0, (1 + z) / n]
+    this.velocity = { x: 0, y: 0 }
+    this.selected = id
+    this.selectedUntil = performance.now() + 1400
+    this.invalidate()
+  }
   setActive(active: boolean) {
     this.active = active
     if (!active) {
@@ -129,7 +148,7 @@ export class SphereRenderer {
     if (!preferences.autoRotate) this.velocity = { x: 0, y: 0 }
     this.invalidate()
   }
-  setWords(words: readonly CloudWord[]) {
+  setWords(words: readonly T[]) {
     const live = this.particles.filter((p) => !p.leaving)
     if (live.length === words.length && live.every((p, i) => p.word.id === words[i]!.id)) {
       live.forEach((p, i) => {
@@ -141,7 +160,7 @@ export class SphereRenderer {
     const now = performance.now(),
       positions = fibonacciSphere(words.length),
       existing = new Map(this.particles.map((p) => [p.word.id, p]))
-    const next = words.map((word, index): Particle => {
+    const next = words.map((word, index): Particle<T> => {
       const old = existing.get(word.id)
       existing.delete(word.id)
       return {
@@ -172,10 +191,10 @@ export class SphereRenderer {
     this.setHover(null)
     this.invalidate()
   }
-  private position(p: Particle, now: number): Vec3 {
+  private position(p: Particle<T>, now: number): Vec3 {
     return sphereLerp(p.from, p.to, this.reduced.matches ? 1 : smoothstep(0, 500, now - p.start))
   }
-  private opacity(p: Particle, now: number) {
+  private opacity(p: Particle<T>, now: number) {
     const t = this.reduced.matches ? 1 : smoothstep(0, 450, now - p.start)
     return p.leaving ? p.opacity * (1 - t) : p.opacity + (1 - p.opacity) * t
   }
@@ -241,7 +260,7 @@ export class SphereRenderer {
     )
       this.frame = requestAnimationFrame(this.draw)
   }
-  private setHover(word: CloudWord | null) {
+  private setHover(word: T | null) {
     if ((word?.id ?? null) === this.hovered) return
     this.hovered = word?.id ?? null
     this.canvas.style.cursor = word ? 'pointer' : this.pointer ? 'grabbing' : 'grab'
@@ -342,7 +361,7 @@ export class SphereRenderer {
       this.setHover(null)
     }
   }
-  private activate(word: CloudWord) {
+  private activate(word: T) {
     this.selected = word.id
     this.selectedUntil = performance.now() + 1400
     this.onActivate(word)
@@ -418,8 +437,8 @@ export class SphereRenderer {
         return { particle, ...project(p, this.width, this.height), z: p[2] }
       })
       .sort((a, b) => b.z - a.z)
-    const accepted: Hit[] = [],
-      bins = new Map<string, Hit[]>(),
+    const accepted: Hit<T>[] = [],
+      bins = new Map<string, Hit<T>[]>(),
       fontSize = Math.max(
         10,
         Math.min(
@@ -436,7 +455,8 @@ export class SphereRenderer {
         opacity = this.opacity(particle, now),
         alpha = item.alpha * opacity
       if (alpha < 0.015) continue
-      const size = Math.round(fontSize * (0.78 + 0.22 * item.scale) * 2) / 2,
+      const size =
+          Math.round(fontSize * (particle.word.scale ?? 1) * (0.78 + 0.22 * item.scale) * 2) / 2,
         font = `500 ${size.toFixed(1)}px system-ui, sans-serif`
       ctx.font = font
       const maxWidth = Math.max(70, Math.min(190, this.width * 0.32)),
@@ -459,19 +479,22 @@ export class SphereRenderer {
         if (this.labels.size > 8192) this.labels.clear()
         this.labels.set(cacheKey, label)
       }
+      const image = particle.word.image
+      const coverHeight = image ? size * 2.8 : 0
+      const textHeight = particle.word.imageOnly && image ? 0 : size * 1.25
       const hit = {
           word: particle.word,
           x: item.x,
           y: item.y,
-          width: label.width,
-          height: size * 1.25,
+          width: Math.max(coverHeight * 0.68, textHeight ? label.width : 0),
+          height: coverHeight + textHeight,
           alpha,
         },
         gx = Math.floor(item.x / 128),
         gy = Math.floor(item.y / 64)
       let overlap = false
       for (let dx = -2; dx <= 2 && !overlap; dx++)
-        for (let dy = -1; dy <= 1 && !overlap; dy++)
+        for (let dy = -2; dy <= 2 && !overlap; dy++)
           for (const other of bins.get(`${gx + dx},${gy + dy}`) ?? [])
             if (
               Math.abs(other.x - hit.x) < (other.width + hit.width) / 2 + 5 &&
@@ -482,7 +505,8 @@ export class SphereRenderer {
             }
       if (overlap) continue
       ctx.globalAlpha = alpha * (particle.word.level === 0 ? 0.55 : 1)
-      ctx.fillStyle = this.palette[particle.word.level ?? 2] ?? this.foreground
+      ctx.fillStyle =
+        particle.word.color ?? this.palette[particle.word.level ?? 2] ?? this.foreground
       if (
         particle.word.id === this.hovered ||
         (particle.word.id === this.selected && now < this.selectedUntil)
@@ -492,7 +516,24 @@ export class SphereRenderer {
         ctx.fillRect(hit.x - hit.width / 2 - 7, hit.y - size * 0.72, hit.width + 14, size * 1.5)
         ctx.restore()
       }
-      ctx.fillText(label.text, item.x, item.y)
+      if (image) {
+        const width = coverHeight * 0.68
+        const ratio = Math.max(width / image.naturalWidth, coverHeight / image.naturalHeight)
+        const sw = width / ratio,
+          sh = coverHeight / ratio
+        ctx.drawImage(
+          image,
+          (image.naturalWidth - sw) / 2,
+          (image.naturalHeight - sh) / 2,
+          sw,
+          sh,
+          item.x - width / 2,
+          item.y - hit.height / 2,
+          width,
+          coverHeight,
+        )
+      }
+      if (textHeight) ctx.fillText(label.text, item.x, item.y + coverHeight / 2)
       if (!particle.leaving) accepted.push(hit)
       const key = `${gx},${gy}`,
         bucket = bins.get(key) ?? []

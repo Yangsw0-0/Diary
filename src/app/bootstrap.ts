@@ -1,10 +1,12 @@
+import { FootprintsPanel } from '@/features/footprints/FootprintsPanel'
+import '@/features/footprints/journal.css'
 import { SparkPanel } from '@/features/spark/SparkPanel'
 import type { SparkRepository } from '@/domain/SparkRepository'
 import { WordCloudPanel } from '@/features/wordcloud/WordCloudPanel'
 import type { WordCloudRepository } from '@/domain/WordCloudRepository'
 import { NodesPanel } from '@/features/nodes/NodesPanel'
 import { createElement } from 'react'
-import { BookOpenText, Milestone, Tags, Orbit, Sparkles } from 'lucide-react'
+import { BookOpenText, Milestone, Tags, Orbit, Sparkles, Footprints } from 'lucide-react'
 import type { DiaryRepository } from '@/domain/DiaryRepository'
 import type { NodeRepository } from '@/domain/NodeRepository'
 import { createDiaryPanels } from '@/features/diary/DiaryPanels'
@@ -107,6 +109,14 @@ export function createApp(
         diary: services.session,
         active: props.active ?? true,
       }),
+  })
+  registry.register({
+    id: 'footprints',
+    label: '足迹',
+    Icon: Footprints,
+    layout: 'canvas',
+    detailLabel: '足迹记录',
+    Detail: FootprintsPanel,
   })
   registry.register({
     id: 'spark',

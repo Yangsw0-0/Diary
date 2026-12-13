@@ -302,7 +302,8 @@ export function AppShell({
                       module.id === 'tags' ||
                       module.id === 'nodes' ||
                       module.id === 'wordcloud' ||
-                      module.id === 'spark'
+                      module.id === 'spark' ||
+                      module.id === 'footprints'
                     )
                       void navigation.openModule(module.id)
                   }}

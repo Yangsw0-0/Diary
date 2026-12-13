@@ -178,7 +178,7 @@ export function useAppNavigation(
         }
         return true
       }
-      if (view.moduleId === 'tags') return session.flush()
+      if (view.moduleId === 'tags' || view.moduleId === 'footprints') return session.flush()
       if (view.date === null) return session.deselect()
       if (session.getSnapshot().selected?.date.equals(view.date)) {
         await session.checkExternalChange()
@@ -345,10 +345,12 @@ export function useAppNavigation(
   )
 
   const openModule = useCallback(
-    (moduleId: 'diary' | 'tags' | 'nodes' | 'wordcloud' | 'spark') => {
+    (moduleId: 'diary' | 'tags' | 'nodes' | 'wordcloud' | 'spark' | 'footprints') => {
       if (history.current.moduleId === moduleId) return Promise.resolve(true)
       if (moduleId === 'spark')
         return navigate(lastSpark.current ?? { moduleId: 'spark', id: null, scrollTop: 0 })
+      if (moduleId === 'footprints')
+        return navigate({ moduleId: 'footprints', id: null, scrollTop: 0 })
       if (moduleId === 'wordcloud') return navigate({ moduleId: 'wordcloud', scrollTop: 0 })
       if (moduleId === 'nodes') return navigate({ moduleId: 'nodes', scrollTop: 0 })
       if (moduleId === 'tags') {
@@ -429,6 +431,7 @@ export function useAppNavigation(
     cursorEdgeRequest,
     notice,
     openModule,
+    openFootprint: (id) => navigate({ moduleId: 'footprints', id, scrollTop: 0 }),
     openSpark: (id) => navigate({ moduleId: 'spark', id, scrollTop: 0 }),
     registerSparkViewport: (element) => {
       if (element) content.current.set('spark', element)

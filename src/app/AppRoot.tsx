@@ -1,3 +1,4 @@
+import { JournalProvider, type JournalWorkspace } from '@/shared/JournalContext'
 import { useCallback, useEffect, useState } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
@@ -16,7 +17,25 @@ interface AppRootProps {
 }
 
 export function AppRoot({ registry, services }: AppRootProps) {
+  const [journal, setJournal] = useState<JournalWorkspace | null>(null)
   const [status, setStatus] = useState<WorkspaceStatus | null>(null)
+  const openWorkspace = useCallback(
+    (next: WorkspaceStatus) => {
+      if (next.root) {
+        services.sidecars.select(next.root)
+        setJournal({
+          root: next.root,
+          sidecars: services.sidecars,
+          diaries: services.session,
+          spark: services.spark,
+          nodes: services.nodes,
+          jump: null,
+        })
+      }
+      setStatus(next)
+    },
+    [services],
+  )
   const [loading, setLoading] = useState(true)
   const [choosing, setChoosing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -54,7 +73,7 @@ export function AppRoot({ registry, services }: AppRootProps) {
       .getStatus()
       .then(
         (next) => {
-          if (current) setStatus(next)
+          if (current) openWorkspace(next)
         },
         (reason: unknown) => {
           if (current) setError(reason instanceof Error ? reason.message : '无法读取日记文件夹设置')
@@ -66,7 +85,7 @@ export function AppRoot({ registry, services }: AppRootProps) {
     return () => {
       current = false
     }
-  }, [services.workspace])
+  }, [services.workspace, openWorkspace])
 
   useEffect(() => {
     const beforeUnload = (event: BeforeUnloadEvent) => {
@@ -74,7 +93,8 @@ export function AppRoot({ registry, services }: AppRootProps) {
         services.session.isDirty() ||
         services.nodes.getSnapshot().dirty ||
         services.wordCloud.getSnapshot().dirty ||
-        services.spark.getSnapshot().dirty
+        services.spark.getSnapshot().dirty ||
+        services.sidecars.dirty()
       ) {
         event.preventDefault()
         event.returnValue = ''
@@ -90,13 +110,16 @@ export function AppRoot({ registry, services }: AppRootProps) {
             !services.session.isDirty() &&
             !services.nodes.getSnapshot().dirty &&
             !services.wordCloud.getSnapshot().dirty &&
-            !services.spark.getSnapshot().dirty
+            !services.spark.getSnapshot().dirty &&
+            !services.sidecars.dirty()
           )
             return
           event.preventDefault()
           void services.session.prepareWorkspaceSwitch().then(async (saved) => {
+            if (saved) await services.sidecars.stopAll()
             if (
               saved &&
+              (await services.sidecars.flush()) &&
               (await services.nodes.flush()) &&
               (await services.wordCloud.flush()) &&
               (await services.spark.flush()) &&
@@ -110,6 +133,7 @@ export function AppRoot({ registry, services }: AppRootProps) {
                   services.nodes.getSnapshot().error ??
                   services.wordCloud.getSnapshot().error ??
                   services.spark.getSnapshot().error ??
+                  services.sidecars.error() ??
                   '请先完成输入并保存日记',
               )
               setClosePrompt(true)
@@ -126,7 +150,7 @@ export function AppRoot({ registry, services }: AppRootProps) {
       window.removeEventListener('beforeunload', beforeUnload)
       unlisten?.()
     }
-  }, [services.session, services.nodes, services.wordCloud, services.spark])
+  }, [services.session, services.nodes, services.wordCloud, services.spark, services.sidecars])
 
   useEffect(() => {
     const check = () => {
@@ -136,6 +160,7 @@ export function AppRoot({ registry, services }: AppRootProps) {
       void services.session.checkExternalChange()
     }
     const blur = () => {
+      void services.sidecars.flush()
       void services.spark.flush()
       void services.wordCloud.flush()
       void services.nodes.flush()
@@ -146,7 +171,24 @@ export function AppRoot({ registry, services }: AppRootProps) {
       window.removeEventListener('focus', check)
       window.removeEventListener('blur', blur)
     }
-  }, [services.session, services.nodes, services.wordCloud, services.spark])
+  }, [services.session, services.nodes, services.wordCloud, services.spark, services.sidecars])
+
+  useEffect(() => {
+    let renamed = 0,
+      trashed = 0
+    return services.session.subscribe(() => {
+      const state = services.session.getSnapshot()
+      if (state.renamed && state.renamed.sequence !== renamed) {
+        renamed = state.renamed.sequence
+        services.sidecars.refreshDate(state.renamed.from.toString())
+        services.sidecars.refreshDate(state.renamed.to.toString())
+      }
+      if (state.trashed && state.trashed.sequence !== trashed) {
+        trashed = state.trashed.sequence
+        services.sidecars.refreshDate(state.trashed.date.toString())
+      }
+    })
+  }, [services.session, services.sidecars])
 
   const chooseRoot = useCallback(async () => {
     setChoosing(true)
@@ -170,17 +212,24 @@ export function AppRoot({ registry, services }: AppRootProps) {
         setError(services.spark.getSnapshot().error ?? '灵感尚未保存')
         return
       }
+      await services.sidecars.stopAll()
+      if (!(await services.sidecars.flush())) {
+        setError(services.sidecars.error() ?? '足迹或回响尚未保存')
+        return
+      }
+      services.sidecars.setSuspended(true)
       const next = await services.workspace.chooseRoot()
       if (next && next.root !== status?.root) {
         services.spark.reset()
         services.wordCloud.reset()
         services.nodes.reset()
         void services.session.resetAndLoad()
-        setStatus(next)
+        openWorkspace(next)
       }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '选择文件夹失败')
     } finally {
+      services.sidecars.setSuspended(false)
       services.session.finishWorkspaceSwitch()
       setChoosing(false)
     }
@@ -190,12 +239,14 @@ export function AppRoot({ registry, services }: AppRootProps) {
     services.nodes,
     services.wordCloud,
     services.spark,
+    services.sidecars,
+    openWorkspace,
     status?.root,
   ])
 
   if (loading) return <main className="workspace-onboarding">正在检查日记文件夹…</main>
 
-  if (!status?.root) {
+  if (!status?.root || !journal) {
     return (
       <main className="workspace-onboarding">
         <div className="onboarding-card">
@@ -221,40 +272,44 @@ export function AppRoot({ registry, services }: AppRootProps) {
 
   return (
     <>
-      <AppShell
-        fonts={services.fonts}
-        sparkPalette={services.sparkPalette}
-        spark={services.spark}
-        wordCloud={services.wordCloud}
-        nodePalette={services.nodePalette}
-        nodes={services.nodes}
-        statistics={services.statistics}
-        key={status.root}
-        registry={registry}
-        session={services.session}
-        root={status.root}
-        onChooseRoot={() => void chooseRoot()}
-        choosingRoot={choosing}
-        workspaceIssue={error}
-        initialSidebarWidth={status.sidebarWidth ?? null}
-        initialSidebarCollapsed={status.sidebarCollapsed ?? false}
-        onSavePreferences={(width, collapsed) =>
-          services.workspace.savePreferences(width, collapsed)
-        }
-        theme={theme}
-        accentColor={accentColor}
-        onSaveAccentColor={(value) => setAccentColor(ThemePalette.save(window.localStorage, value))}
-        appearance={appearance}
-        onSaveAppearance={(value) =>
-          setAppearance(
-            AppearancePreferences.save(window.localStorage, { ...appearance, ...value }),
-          )
-        }
-        onSaveTheme={async (next) => {
-          await services.workspace.saveTheme(next)
-          setStatus((current) => (current ? { ...current, theme: next } : current))
-        }}
-      />
+      <JournalProvider value={journal}>
+        <AppShell
+          fonts={services.fonts}
+          sparkPalette={services.sparkPalette}
+          spark={services.spark}
+          wordCloud={services.wordCloud}
+          nodePalette={services.nodePalette}
+          nodes={services.nodes}
+          statistics={services.statistics}
+          key={status.root}
+          registry={registry}
+          session={services.session}
+          root={status.root}
+          onChooseRoot={() => void chooseRoot()}
+          choosingRoot={choosing}
+          workspaceIssue={error}
+          initialSidebarWidth={status.sidebarWidth ?? null}
+          initialSidebarCollapsed={status.sidebarCollapsed ?? false}
+          onSavePreferences={(width, collapsed) =>
+            services.workspace.savePreferences(width, collapsed)
+          }
+          theme={theme}
+          accentColor={accentColor}
+          onSaveAccentColor={(value) =>
+            setAccentColor(ThemePalette.save(window.localStorage, value))
+          }
+          appearance={appearance}
+          onSaveAppearance={(value) =>
+            setAppearance(
+              AppearancePreferences.save(window.localStorage, { ...appearance, ...value }),
+            )
+          }
+          onSaveTheme={async (next) => {
+            await services.workspace.saveTheme(next)
+            setStatus((current) => (current ? { ...current, theme: next } : current))
+          }}
+        />
+      </JournalProvider>
       {closePrompt && (
         <div className="diary-close-overlay">
           <div

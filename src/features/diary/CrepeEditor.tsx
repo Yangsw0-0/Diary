@@ -1,3 +1,5 @@
+import type { Anchor } from '@/domain/Footprints'
+import type { EchoAction } from '@/features/echoes/EchoPanel'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { EditorAdapter } from '@/application/EditorAdapter'
@@ -29,6 +31,9 @@ interface Props {
   readonly onFiles?: (files: readonly File[]) => void
   readonly onOpenLink?: (url: string) => void
   readonly onInsertError?: (message: string) => void
+  readonly onAdapter?: (adapter: EditorAdapter | null) => void
+  readonly getAnchor?: () => Anchor | null
+  readonly onEchoAction?: (type: EchoAction['type'] | 'footprint', anchor: Anchor | null) => void
   readonly onRequestAttachment?: () => void
 }
 
@@ -50,7 +55,12 @@ export function CrepeEditor({
   onOpenLink,
   onInsertError,
   onRequestAttachment,
+  onAdapter,
+  onEchoAction,
+  getAnchor,
 }: Props) {
+  const adapterCallback = useRef(onAdapter)
+  adapterCallback.current = onAdapter
   const typewriterRef = useRef(typewriter)
   const root = useRef<HTMLDivElement>(null)
   const onChangeRef = useRef(onChange)
@@ -68,16 +78,28 @@ export function CrepeEditor({
   const insertErrorRef = useRef(onInsertError)
   const insertedRef = useRef(onInserted)
   const [error, setError] = useState<string | null>(null)
-  const [insertMenu, setInsertMenu] = useState<{ x: number; y: number } | null>(null)
+  const [insertMenu, setInsertMenu] = useState<{
+    x: number
+    y: number
+    anchor: Anchor | null
+  } | null>(null)
   useEffect(() => {
     if (!insertMenu) return
     const close = () => setInsertMenu(null)
     window.addEventListener('pointerdown', close)
-    window.addEventListener('keydown', close)
+    const closeKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        close()
+        root.current?.querySelector<HTMLElement>('.ProseMirror')?.focus()
+      }
+    }
+    window.addEventListener('keydown', closeKey, true)
     return () => {
       window.removeEventListener('pointerdown', close)
-      window.removeEventListener('keydown', close)
+      window.removeEventListener('keydown', closeKey, true)
     }
+    document.querySelector<HTMLElement>('.diary-insert-menu button')?.focus()
   }, [insertMenu])
   onChangeRef.current = onChange
   onComposingRef.current = onComposing
@@ -125,6 +147,7 @@ export function CrepeEditor({
             if (disposed) void adapter.destroy()
             else {
               adapterRef.current = adapter
+              adapterCallback.current?.(adapter)
               unregisterReader = registerReader?.(() => adapter.capturePendingMarkdown?.() ?? null)
               adapter.setReadonly(readOnlyRef.current)
               adapter.setTypewriter?.(typewriterRef.current)
@@ -151,6 +174,7 @@ export function CrepeEditor({
     return () => {
       disposed = true
       adapterRef.current = null
+      adapterCallback.current?.(null)
       unregisterReader?.()
       void adapter.destroy()
     }
@@ -220,17 +244,32 @@ export function CrepeEditor({
           onOpenLink?.(url)
         }
       }}
+      onKeyDownCapture={(event) => {
+        if (readOnly || !(event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')))
+          return
+        event.preventDefault()
+        const box = root.current?.getBoundingClientRect()
+        setInsertMenu({
+          x: Math.min(box?.left ?? 8, window.innerWidth - 210),
+          y: Math.min(box?.top ?? 8, window.innerHeight - 380),
+          anchor: getAnchor?.() ?? null,
+        })
+        event.stopPropagation()
+      }}
       onContextMenuCapture={(event) => {
         if (readOnly || !(event.target instanceof Element && event.target.closest('.ProseMirror')))
           return
         event.preventDefault()
-        if (!adapterRef.current?.placeCursorAt(event.clientX, event.clientY)) {
+        const anchor = getAnchor?.() ?? null
+        if (!adapterRef.current) {
           onInsertError?.('编辑器尚未启动')
           return
         }
+        if (!anchor) adapterRef.current.placeCursorAt(event.clientX, event.clientY)
         setInsertMenu({
           x: Math.max(8, Math.min(event.clientX, window.innerWidth - 210)),
-          y: Math.max(8, Math.min(event.clientY, window.innerHeight - 210)),
+          y: Math.max(8, Math.min(event.clientY, window.innerHeight - 380)),
+          anchor,
         })
       }}
     >
@@ -247,11 +286,50 @@ export function CrepeEditor({
             role="menu"
             aria-label="插入插件"
             style={{ left: insertMenu.x, top: insertMenu.y }}
+            onKeyDown={(event) => {
+              if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+              event.preventDefault()
+              const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button')]
+              const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
+              const next =
+                event.key === 'Home'
+                  ? 0
+                  : event.key === 'End'
+                    ? buttons.length - 1
+                    : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) %
+                      buttons.length
+              buttons[next]?.focus()
+            }}
             onPointerDown={(event) => {
               event.preventDefault()
               event.stopPropagation()
             }}
           >
+            {onEchoAction && (
+              <>
+                {(
+                  [
+                    ['new', '添加回响'],
+                    ['ai', '向 AI 提问'],
+                    ['paste', '粘贴已有回答'],
+                    ['related', '查看关联对话'],
+                    ['footprint', '关联足迹'],
+                  ] as const
+                ).map(([action, label]) => (
+                  <button
+                    key={action}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onEchoAction(action, insertMenu.anchor)
+                      setInsertMenu(null)
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </>
+            )}
             <strong>插入插件</strong>
             <button
               type="button"

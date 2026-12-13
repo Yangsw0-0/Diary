@@ -1,3 +1,12 @@
+import {
+  echoPlugin,
+  selectedAnchor,
+  configureEcho,
+  revealEchoAnchor,
+  hasEchoAnchor,
+  type EditorMarker,
+} from './EchoEditorPlugin'
+import type { Anchor } from '@/domain/Footprints'
 import { TypewriterController } from './TypewriterController'
 import { Plugin } from '@milkdown/kit/prose/state'
 import { $prose } from '@milkdown/kit/utils'
@@ -116,6 +125,7 @@ export class CrepeEditorAdapter implements EditorAdapter {
           }),
       ),
     )
+    editor.editor.use($prose(echoPlugin))
     if (this.completion) editor.editor.use(createTagCompletionPlugin(this.completion))
     editor.on((listener) => {
       listener.markdownUpdated((_ctx, next, previous) => {
@@ -215,6 +225,35 @@ export class CrepeEditorAdapter implements EditorAdapter {
   getMarkdown(): string {
     if (!this.editor) throw new Error('编辑器尚未启动')
     return this.editor.getMarkdown()
+  }
+
+  selectedAnchor(revision: string) {
+    return (
+      this.editor?.editor.action((ctx) => selectedAnchor(ctx.get(editorViewCtx), revision)) ?? null
+    )
+  }
+
+  configureEcho(
+    markers: readonly EditorMarker[],
+    revision: string,
+    visible: boolean,
+    onOpen: (ids: string[]) => void,
+  ) {
+    this.editor?.editor.action((ctx) =>
+      configureEcho(ctx.get(editorViewCtx), { markers, revision, visible, onOpen }),
+    )
+  }
+
+  hasAnchor(anchor: Anchor) {
+    return (
+      this.editor?.editor.action((ctx) => hasEchoAnchor(ctx.get(editorViewCtx), anchor)) ?? false
+    )
+  }
+
+  revealAnchor(anchor: Anchor) {
+    return (
+      this.editor?.editor.action((ctx) => revealEchoAnchor(ctx.get(editorViewCtx), anchor)) ?? false
+    )
   }
 
   placeCursorAt(x: number, y: number): boolean {

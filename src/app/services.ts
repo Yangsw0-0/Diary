@@ -1,3 +1,4 @@
+import { JournalSidecars } from '@/application/JournalSidecars'
 import { FontLibrary } from '@/application/FontLibrary'
 import { TauriFontGateway } from '@/infrastructure/TauriFontGateway'
 import { SparkPalette } from '@/application/SparkPalette'
@@ -26,6 +27,7 @@ import { AttachmentService, type AttachmentGateway } from '@/application/Attachm
 import { TauriAttachmentGateway } from '@/infrastructure/TauriAttachmentGateway'
 
 export interface AppServices {
+  sidecars: JournalSidecars
   fonts: FontLibrary
   sparkPalette: SparkPalette
   spark: SparkSession
@@ -49,11 +51,13 @@ export function createServices(
   cloudRepository: WordCloudRepository = new TauriWordCloudRepository(),
   sparkRepository: SparkRepository = new TauriSparkRepository(),
 ): AppServices {
+  const sidecars = new JournalSidecars()
   const documents = new MarkdownDocumentCache()
   const extractor = new MarkdownSectionExtractor(documents)
   const tagIndex = new TagIndex(extractor)
   const diary = new DiaryService(repository, tagIndex, extractor, () => documents.clear())
   return {
+    sidecars,
     fonts: new FontLibrary(new TauriFontGateway(), window.localStorage),
     sparkPalette: new SparkPalette(window.localStorage),
     spark: new SparkSession(sparkRepository),
@@ -62,7 +66,7 @@ export function createServices(
     nodes: new NodesSession(nodeRepository),
     statistics: new DiaryStatistics(documents),
     diary,
-    session: new DiarySession(diary),
+    session: new DiarySession(diary, undefined, (date) => sidecars.prepareDate(date.toString())),
     tagIndex,
     tags: new TagService(diary, tagIndex),
     workspace: new WorkspaceService(workspaceGateway),

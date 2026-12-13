@@ -1,3 +1,5 @@
+import { AISettings, RoleSettings } from '@/features/echoes/AISettings'
+import { Bot, MessagesSquare } from 'lucide-react'
 import { FontSettings } from './FontSettings'
 import { SparkSettings } from './SparkSettings'
 import type { ComponentType } from 'react'
@@ -72,6 +74,20 @@ export const defaultSettingsCatalog = new SettingsCatalog([
     description: '查看当前日记文件夹，或切换到其他位置。',
     Icon: FolderOpen,
     Content: StorageSettings,
+  },
+  {
+    id: 'ai',
+    label: 'AI 服务',
+    description: '管理 AI 端点、钥匙串凭据和 TMDB 令牌。',
+    Icon: Bot,
+    Content: AISettings,
+  },
+  {
+    id: 'roles',
+    label: '角色管理',
+    description: '设置回响角色、提示词和历史范围。',
+    Icon: MessagesSquare,
+    Content: RoleSettings,
   },
   {
     id: 'help',

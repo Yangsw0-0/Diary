@@ -1,3 +1,4 @@
+import { useDiaryCompanion } from '@/features/echoes/DiaryCompanion'
 import { ActionMenu } from '@/shared/ActionMenu'
 import { TypewriterPreferences } from '@/application/TypewriterPreferences'
 import { TypewriterButton } from './TypewriterButton'
@@ -242,6 +243,12 @@ export function DiaryList() {
 export function DiaryDetail() {
   const [session, { selected, opening }, attachments, createAdapter] = useDiary()
   const navigation = useNavigation()
+  const companion = useDiaryCompanion(
+    session,
+    selected?.date.toString(),
+    selected?.revision ?? null,
+    selected?.markdown ?? '',
+  )
   const [typewriter, setTypewriter] = useState(() => TypewriterPreferences.load(localStorage))
   const input = useRef<HTMLInputElement>(null)
   const insertId = useRef(0)
@@ -329,10 +336,11 @@ export function DiaryDetail() {
         ? 'unsaved'
         : 'saved'
   return (
-    <article className="diary-editor-layout">
+    <article ref={companion.getHost} className="diary-editor-layout">
       <div className="diary-editor-toolbar">
         <span>{selected.date.toString()}</span>
         <div className="diary-save-actions">
+          {companion.tools}
           <input
             ref={input}
             type="file"
@@ -414,10 +422,20 @@ export function DiaryDetail() {
           </Button>
         </div>
       )}
+      {companion.notice && (
+        <p className="diary-transition-notice" role="status">
+          {companion.notice}
+        </p>
+      )}
+      {companion.companion}
+      {companion.picker}
       <CrepeEditor
         key={selected.date.toString() + ':' + selected.editorEpoch}
         registerReader={(reader) => session.connectEditor(selected.date, reader)}
         typewriter={typewriter}
+        onAdapter={companion.setAdapter}
+        getAnchor={companion.readSelection}
+        {...(companion.enabled ? { onEchoAction: companion.action } : {})}
         markdown={selected.markdown}
         onChange={(markdown) => session.edit(markdown)}
         onComposing={(value) => session.setComposing(value)}

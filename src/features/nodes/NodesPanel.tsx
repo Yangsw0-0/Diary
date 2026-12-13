@@ -1,3 +1,4 @@
+import { FootprintBacklinks } from '@/features/footprints/FootprintBacklinks'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { SaveIndicator } from '@/shared/SaveIndicator'
@@ -85,7 +86,8 @@ export function NodesPanel({
     })
   }, [active, session])
   const rows = useMemo(() => flattenNodes(snapshot.document), [snapshot.document]),
-    event = rows.find((e) => e.id === editor)
+    event = rows.find((e) => e.id === editor),
+    focused = rows.find((e) => e.id === snapshot.focusedId)
   const run = (action: () => Promise<unknown>) => {
     setActionError('')
     void action().catch((err) => setActionError(err instanceof Error ? err.message : '操作失败'))
@@ -104,6 +106,13 @@ export function NodesPanel({
       style={{ '--nodes-timeline-height': `${timelineHeight}px` } as CSSProperties}
     >
       <header className="nodes-header">
+        {focused && (
+          <FootprintBacklinks
+            key={focused.id}
+            active={active}
+            target={{ type: 'node', target: focused.id, label: focused.title }}
+          />
+        )}
         <SaveIndicator
           state={status}
           label="保存节点"

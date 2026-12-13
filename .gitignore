@@ -35,3 +35,7 @@ settings.json
 # User-imported offline fonts
 /.diary-fonts/
 /Spark.v1-*.backup.json
+
+# Independent workspace footprints and dialogue sidecars
+/Footprints.json
+/Echoes/

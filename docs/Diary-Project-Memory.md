@@ -1,10 +1,10 @@
 # Diary 项目记忆
 
-> 最近核对：2026-12-03。此文件记录当前实现与验收状态；历史计划仍见[项目规划](./Diary-Project-Plan.md)，逐项进度见[进度文档](./Diary-Project-Progress.md)。
+> 最近核对：2026-12-13。此文件记录当前实现与验收状态；历史计划仍见[项目规划](./Diary-Project-Plan.md)，逐项进度见[进度文档](./Diary-Project-Progress.md)。
 
 ## 当前版本与平台
 
-- macOS Apple 芯片当前已发布版本为 `1.12.0`（[发布记录](./Release-1.12.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
+- macOS Apple 芯片本地交付版本为 `1.13.0`（[发布记录](./Release-1.13.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
 - 2026-12-03 全应用 UI 统一改进已随 macOS 1.12.0 发布。设计规则、实际截图和验收边界见[统一设计规范](./Diary-Design-System.md)。
 - M1–M6 已完成。M7 Windows 适配的自动检查与打包已通过；**M7-07 Windows 真机安装和窗口交互验收仍待完成**。不得把 CI 成功表述为真实 Windows 设备已验收。
 - 已发布1.7.0的验证记录：前端130项、Rust26项及严格clippy通过；macOS 1.7.0 安装包已构建、ad-hoc 签名并打出 ZIP（SHA-256 见发布记录）；Windows 安装包已由 CI 构建，两个安装包的 ZIP/EXE 摘要均已核对；节点画布拖动、时间轴居中和轮盘手感仍需实际窗口复核。
@@ -188,3 +188,11 @@
 - 灵感卡片摘要/多属性层级、简化详情与固定保存栏；其他栏目及设置/帮助同步优化。无新依赖、无数据格式或偏好迁移，不改节点轮盘与特殊交互算法。
 - 174项前端、31项Rust、fmt/严格clippy和生产构建通过；UI源码da29f3c的前端/macOS CI通过。发布源码3d12853。原生窗口未完成项见统一设计规范，Windows继续1.7.0且未构建。
 - [正式发布](https://github.com/Yangsw0-0/Diary/releases/tag/v1.12.0)远端与本地大小/摘要一致；本地releases/v1.12.0/保留ZIP、应用副本和SHA256SUMS.txt。版本/arm64/签名/ZIP完整性通过，未Apple公证。摘要见Release-1.12.0.md。
+
+## 1.13.0 足迹与回响（2026-12-13）
+
+- 足迹四视图、分类、字段快照、多次经历、链接、主动联网补全与年度回顾使用独立足迹仓储。星球复用原词云的投影、拖动与命中逻辑。回响的编辑器气泡和引用通过 ProseMirror 装饰层实现。
+- 本地数据为 `Footprints.json`、`assets/footprints/`、`Echoes/YYYY/YYYY-MM-DD.json`、隔离副本及日记文件的 macOS 身份扩展属性。改日期时保留身份及原侧车副本。应用内编辑和移回回收日记以身份和引用共同校验。结构与边界见 [足迹与回响架构](./Diary-Footprints-Echoes-Architecture.md)。
+- AI 凭据仅通过原生钥匙串读写。网络请求使用显式预览快照，支持 Responses 与 Chat Completions 协议。公开的 AniList、Open Library、Apple 软件搜索和 Open-Meteo 地名源实测返回候选。TMDB 与 AI 真实鉴权待提供获准测试凭据。
+- 本地前端 180 项、Rust 37 项常规测试通过，另验证隔离钥匙串与四个公开补全源。通过虚构目录的原生足迹、离线回响、关闭草稿保存测试。原生完整验收边界见 [发布记录](./Release-1.13.0.md)。
+- macOS ARM64 包和 SHA-256 保存于 `releases/v1.13.0/`，已检查软件包成员、ZIP、版本及 ad hoc 签名。Windows 1.7.0 本次未构建。

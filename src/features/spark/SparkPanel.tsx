@@ -1,3 +1,4 @@
+import { FootprintBacklinks } from '@/features/footprints/FootprintBacklinks'
 import { Alert } from '@/components/ui/alert'
 import { PageToolbar } from '@/shared/UiPatterns'
 import { NativeSelect } from '@/components/ui/form-controls'
@@ -98,6 +99,13 @@ export function SparkPanel({
               title={snapshot.error ?? (snapshot.dirty ? '尚未保存，点击重试' : '灵感已保存')}
               onSave={() => void session.flush()}
             />
+            {note && (
+              <FootprintBacklinks
+                key={note.id}
+                active={active}
+                target={{ type: 'spark', target: note.id, label: note.title || '无标题灵感' }}
+              />
+            )}
             {id ? (
               <Button
                 disabled={saving || !ready}

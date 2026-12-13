@@ -1,13 +1,18 @@
 mod attachment_commands;
 mod attachment_storage;
+mod cover_assets;
 mod diary_commands;
 mod diary_storage;
 mod error;
 mod external_link;
 mod fonts;
+mod image_bounds;
+mod keychain;
+mod network;
 mod nodes_commands;
 mod nodes_storage;
 mod platform;
+mod sidecars;
 mod sparks;
 mod word_cloud;
 mod workspace;
@@ -21,6 +26,7 @@ pub fn run() {
         .setup(|app| {
             let settings_path = workspace::settings_path(app.handle())
                 .map_err(|error| std::io::Error::other(error.message))?;
+            app.manage(network::NetworkState::default());
             app.manage(workspace::WorkspaceState::new(settings_path));
             if cfg!(debug_assertions) {
                 app.handle().plugin(
@@ -32,6 +38,22 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            cover_assets::save_footprint_image,
+            cover_assets::read_footprint_image,
+            network::credential_status,
+            network::change_credential,
+            network::send_echo,
+            network::cancel_network,
+            network::list_echo_models,
+            network::search_footprints,
+            network::preview_search_cover,
+            sidecars::read_sidecar,
+            sidecars::save_sidecar,
+            sidecars::bind_related_diary,
+            sidecars::locate_related_diary,
+            sidecars::archive_echo,
+            sidecars::list_recoverable_echoes,
+            sidecars::read_recoverable_echo,
             fonts::list_fonts,
             fonts::read_font,
             fonts::import_font,

@@ -43,6 +43,7 @@ export function todayDate(now: Date = new Date()): DiaryDate {
 
 /** One workspace edit session. Disk writes are serialized, and failed writes retain the draft. */
 export class DiarySession {
+  private readonly prepareDiaryMutation: ((date: DiaryDate) => Promise<void>) | undefined
   private readonly listeners = new Set<() => void>()
   private snapshot: DiarySessionSnapshot = {
     entries: [],
@@ -86,8 +87,13 @@ export class DiarySession {
   private readonly service: DiaryService
   private readonly debounceMs: number
 
-  constructor(service: DiaryService, debounceMs = 800) {
+  constructor(
+    service: DiaryService,
+    debounceMs = 800,
+    prepareDiaryMutation?: (date: DiaryDate) => Promise<void>,
+  ) {
     this.service = service
+    this.prepareDiaryMutation = prepareDiaryMutation
     this.debounceMs = debounceMs
   }
 
@@ -410,6 +416,7 @@ export class DiarySession {
       : entry?.revision
     if (!revision) return false
     try {
+      await this.prepareDiaryMutation?.(date)
       await this.service.trash(date, revision)
       this.set({
         entries: this.snapshot.entries.filter((item) => !item.date.equals(date)),
@@ -477,6 +484,15 @@ export class DiarySession {
     }, this.debounceMs)
   }
 
+  async flushPendingEditor(): Promise<boolean> {
+    const reader = this.editorReader
+    if (reader && this.snapshot.selected?.date.equals(reader.date)) {
+      const pending = reader.read()
+      if (pending !== null) this.edit(pending)
+    }
+    return this.flush()
+  }
+
   async flush(): Promise<boolean> {
     this.clearTimer()
     if (this.composing) return false
@@ -513,6 +529,7 @@ export class DiarySession {
           : { kind: 'match' as const, revision: draft.revision }
       this.updateDraft({ saving: true, error: null })
       try {
+        if (isRename && draft.revision) await this.prepareDiaryMutation?.(draft.date)
         const saved = isRename
           ? draft.revision
             ? await this.service.rename(draft.date, draft.markdown, draft.revision)

@@ -14,6 +14,7 @@ export type NavigationView =
       readonly scrollTop: number
     }
   | { readonly moduleId: 'spark'; readonly id: string | null; readonly scrollTop: number }
+  | { readonly moduleId: 'footprints'; readonly id: string | null; readonly scrollTop: number }
   | { readonly moduleId: 'wordcloud'; readonly scrollTop: number }
   | { readonly moduleId: 'nodes'; readonly scrollTop: number }
   | { readonly moduleId: 'tags'; readonly key: string | null; readonly scrollTop: number }

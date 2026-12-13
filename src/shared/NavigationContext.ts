@@ -20,7 +20,10 @@ export interface NavigationContextValue {
   } | null
   readonly notice: string | null
   openSettings?(category?: string): void
-  openModule(moduleId: 'diary' | 'tags' | 'nodes' | 'wordcloud' | 'spark'): Promise<boolean>
+  openModule(
+    moduleId: 'diary' | 'tags' | 'nodes' | 'wordcloud' | 'spark' | 'footprints',
+  ): Promise<boolean>
+  openFootprint?(id: string): Promise<boolean>
   openSpark(id: string | null): Promise<boolean>
   registerSparkViewport?(element: HTMLElement | null): void
   onSparkScroll?(top: number): void
