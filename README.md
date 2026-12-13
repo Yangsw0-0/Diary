@@ -2,7 +2,9 @@
 
 一个本地 Markdown 日记应用，使用 Tauri 2、React、TypeScript 和 Rust，提供 macOS 与 Windows 两个平行桌面版本。日记与附件只保存在用户选择的本地文件夹。
 
-macOS 当前版本为 `1.13.0`，Windows x64 保留 `1.7.0`。旧文件批量导入工具属于后续额外工作。
+macOS 当前版本为 `2.0.0`，Windows x64 保留 `1.7.0`。旧文件批量导入工具属于后续额外工作。
+
+[2.0.0 新功能](./docs/releases/Release-2.0.0.md) · 在「设置 → 文件与存储」查看用量、核对恢复文件，或备份并补回缺失的界面偏好。
 
 [文档导航](./docs/README.md) · [使用说明](./docs/Diary-User-Guide.md) · [项目记忆](./docs/Diary-Project-Memory.md) · [存储维护](./docs/Storage-Maintenance.md) · [发布历史](./docs/releases/README.md)
 
@@ -33,11 +35,11 @@ macOS 当前版本为 `1.13.0`，Windows x64 保留 `1.7.0`。旧文件批量导
 
 ## 安装
 
-macOS 当前版本为 `1.13.0`，Windows 保留 `1.7.0`。默认后续更新只发布 macOS，Windows 仅在明确要求时更新。安装包从 [GitHub Release](https://github.com/Yangsw0-0/Diary/releases) 下载。
+macOS 当前版本为 `2.0.0`，Windows 保留 `1.7.0`。默认后续更新只发布 macOS，Windows 仅在明确要求时更新。安装包从 [GitHub Release](https://github.com/Yangsw0-0/Diary/releases) 下载。
 
 ### macOS
 
-适用于 Apple 芯片 Mac：[Diary_1.13.0_aarch64.zip](https://github.com/Yangsw0-0/Diary/releases/download/v1.13.0/Diary_1.13.0_aarch64.zip)。解压后退出旧版 Diary，再将 `Diary.app` 拖到「应用程序」文件夹替换旧版。首次运行请选择一个已有的日记文件夹。应用使用临时（ad hoc）签名，未做 Apple 公证；macOS 若阻止打开，请在系统设置的「隐私与安全性」中确认你信任此应用后手动放行。
+适用于 Apple 芯片 Mac：[Diary_2.0.0_aarch64.zip](https://github.com/Yangsw0-0/Diary/releases/download/v2.0.0/Diary_2.0.0_aarch64.zip)。解压后退出旧版 Diary，再将 `Diary.app` 拖到「应用程序」文件夹替换旧版。首次运行请选择一个已有的日记文件夹。应用使用临时（ad hoc）签名，未做 Apple 公证；macOS 若阻止打开，请在系统设置的「隐私与安全性」中确认你信任此应用后手动放行。
 
 ### Windows
 
