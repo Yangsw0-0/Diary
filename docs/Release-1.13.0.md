@@ -20,9 +20,10 @@
 
 - 前端 180 项测试、类型检查、格式、lint 和生产构建通过。Rust 37 项常规测试、格式和严格 Clippy 通过。另行运行的原生隔离钥匙串测试和四个无密钥检索源联通测试均通过。
 - 原生 macOS 测试版在虚构目录中完成足迹保存、未知日期、离线回响、窗口关闭保存草稿和正文缩放。写作统计和虚构 Markdown 内容保持原样。浏览器另行验收 760×520、1100×720 和 1480×870 的界面、亮暗主题、强调色、等大海报、经历日期和选段气泡。
+- 另以 3,000 条虚构足迹做浏览器抽样。星球界面约 152 毫秒可用，精确搜索可定位到末段对象。该次浏览器 JavaScript 堆约 99 MB，包含应用和测试缓存。内容字体导入模拟和 110% 正文缩放均通过。
 - TMDB 与 AI 提供方的真实鉴权需要测试凭据。原生中文输入法候选、物理触控板手势与实际导入照片的完整路径仍待复核。
 - 安装包 `Diary_1.13.0_aarch64.zip` 为 6,575,353 字节。核对 ZIP 完整性、包内应用版本、arm64 架构、ad hoc 签名和文件清单。此包未做 Apple 公证。本地永久保留在 `releases/v1.13.0/`。
 
 SHA-256 `d05e7fb2783218cc1adcb3f4cd6bf6d620106d86dd6555c2566b81b94463c10a`。
 
-[GitHub 发布页](https://github.com/Yangsw0-0/Diary/releases/tag/v1.13.0)
+[GitHub 发布页](https://github.com/Yangsw0-0/Diary/releases/tag/v1.13.0)已正式公开。发布源码为 `bdfb99a`。[GitHub CI](https://github.com/Yangsw0-0/Diary/actions/runs/49059131555) 的前端和 macOS 通过，Windows 跳过。GitHub 安装包体积和摘要与本地记录一致。

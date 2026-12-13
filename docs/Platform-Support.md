@@ -4,7 +4,7 @@
 
 默认发布策略（2026-11-23 起）：仅构建和发布 macOS 更新；Windows 保留最近已发布的 1.7.0，只有用户明确要求时才更新。CI 的 Windows job 仅由手动工作流 `build_windows=true` 启用。共享源码的变动不代表 Windows 新版已经构建或验证。
 
-macOS Apple 芯片构建在 2026-12-13 更新为 1.13.0。Windows x64 已发布版本为 1.7.0。参见 [macOS 发布记录](./Release-1.13.0.md)。
+macOS Apple 芯片 1.13.0 已于 2026-12-13 发布。Windows x64 已发布版本为 1.7.0。参见 [macOS 发布记录](./Release-1.13.0.md)。
 
 ## 平台矩阵
 

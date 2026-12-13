@@ -4,7 +4,7 @@
 
 ## 当前版本与平台
 
-- macOS Apple 芯片本地交付版本为 `1.13.0`（[发布记录](./Release-1.13.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
+- macOS Apple 芯片当前已发布版本为 `1.13.0`（[发布记录](./Release-1.13.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](./Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
 - 2026-12-03 全应用 UI 统一改进已随 macOS 1.12.0 发布。设计规则、实际截图和验收边界见[统一设计规范](./Diary-Design-System.md)。
 - M1–M6 已完成。M7 Windows 适配的自动检查与打包已通过；**M7-07 Windows 真机安装和窗口交互验收仍待完成**。不得把 CI 成功表述为真实 Windows 设备已验收。
 - 已发布1.7.0的验证记录：前端130项、Rust26项及严格clippy通过；macOS 1.7.0 安装包已构建、ad-hoc 签名并打出 ZIP（SHA-256 见发布记录）；Windows 安装包已由 CI 构建，两个安装包的 ZIP/EXE 摘要均已核对；节点画布拖动、时间轴居中和轮盘手感仍需实际窗口复核。
@@ -196,3 +196,5 @@
 - AI 凭据仅通过原生钥匙串读写。网络请求使用显式预览快照，支持 Responses 与 Chat Completions 协议。公开的 AniList、Open Library、Apple 软件搜索和 Open-Meteo 地名源实测返回候选。TMDB 与 AI 真实鉴权待提供获准测试凭据。
 - 本地前端 180 项、Rust 37 项常规测试通过，另验证隔离钥匙串与四个公开补全源。通过虚构目录的原生足迹、离线回响、关闭草稿保存测试。原生完整验收边界见 [发布记录](./Release-1.13.0.md)。
 - macOS ARM64 包和 SHA-256 保存于 `releases/v1.13.0/`，已检查软件包成员、ZIP、版本及 ad hoc 签名。Windows 1.7.0 本次未构建。
+
+- [1.13.0 正式发布](https://github.com/Yangsw0-0/Diary/releases/tag/v1.13.0)，标签指向 `bdfb99a`。[发布提交的 CI](https://github.com/Yangsw0-0/Diary/actions/runs/49059131555) 前端和 macOS 通过，Windows 跳过。公开包的 SHA-256 与本地校验文件一致。
