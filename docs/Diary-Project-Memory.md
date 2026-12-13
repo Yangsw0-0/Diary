@@ -4,7 +4,7 @@
 
 ## 当前版本与平台
 
-- macOS Apple 芯片当前已发布版本为 `1.13.0`（[发布记录](releases/Release-1.13.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](releases/Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
+- macOS Apple 芯片当前已发布版本为 `2.0.0`（[发布记录](releases/Release-2.0.0.md)）；Windows 10/11 x64 当前版本为 `1.7.0`（[发布记录](releases/Release-1.7.0.md)）。Windows 真机窗口验收仍待完成。
 - 2026-12-03 全应用 UI 统一改进已随 macOS 1.12.0 发布。设计规则、实际截图和验收边界见[统一设计规范](./Diary-Design-System.md)。
 - M1–M6 已完成。M7 Windows 适配的自动检查与打包已通过；**M7-07 Windows 真机安装和窗口交互验收仍待完成**。不得把 CI 成功表述为真实 Windows 设备已验收。
 - 已发布1.7.0的验证记录：前端130项、Rust26项及严格clippy通过；macOS 1.7.0 安装包已构建、ad-hoc 签名并打出 ZIP（SHA-256 见发布记录）；Windows 安装包已由 CI 构建，两个安装包的 ZIP/EXE 摘要均已核对；节点画布拖动、时间轴居中和轮盘手感仍需实际窗口复核。
@@ -34,7 +34,8 @@
 - 回响与对话在 Echoes/，隔离副本位于 Echoes/Recovery/。备份要保留文件身份扩展属性、附件、Trash 和历史备份。API 密钥只进系统钥匙串。真实 AI 鉴权、多屏和输入法等验收边界见[最新发布记录](releases/Release-1.13.0.md)。
 - 历史实现、验证证据和当时的风险完整收录于[维护与验证历史](./history/Version-History.md)。另见[文档导航](./README.md)。
 
-## 未发布的存储维护改动
+## 2.0.0 存储维护（2026-12-13，已发布）
 
 - Cargo 统一输出到 `.cache/build/cargo-target`。使用[存储维护手册](./Storage-Maintenance.md)中的预览与清理命令，禁止整体删除 .cache 或 target。历史 bundle 和 releases 保留。
-- 设置的文件与存储页按需统计工作区文件，提示备份和临时文件。界面偏好可手动备份到应用配置目录，并只补回缺失键。保留 localStorage 原读写路径。尚未发布或更新本机程序。
+- 设置的文件与存储页按需统计工作区文件，提示备份和临时文件。界面偏好可手动备份到应用配置目录，并只补回缺失键。保留 localStorage 原读写路径。本机应用和桌面替身未替换。
+- [正式发布](https://github.com/Yangsw0-0/Diary/releases/tag/v2.0.0)标签指向 `96420a6`。[发布 CI](https://github.com/Yangsw0-0/Diary/actions/runs/49079349512) 通过，Windows 跳过。公开 ZIP 与 releases/v2.0.0 下的归档大小和 SHA-256 一致。新增功能的原生窗口交互待复核。

@@ -14,3 +14,11 @@
 升级前复制整个日记文件夹并保留 macOS 扩展属性。界面偏好备份不含日记、字体文件、AI 配置或密钥。2.0.0 沿用原应用标识和日记格式。退出旧版，解压 ZIP，把 Diary.app 放到「应用程序」中，确认 Dock 和桌面替身指向新版。
 
 安装包使用 ad hoc 签名，未做 Apple 公证。完整操作见[使用说明](../Diary-User-Guide.md)。开发与归档规则见[存储维护手册](../Storage-Maintenance.md)。
+
+## 构建验证
+
+- 源码提交 `96420a6`。前端 183 项、开发工具与文档 6 项、Rust 39 项通过。另有 2 项依赖外部环境的 Rust 测试未执行。格式、类型检查、严格 Clippy 及生产构建通过。新增功能尚未完成 macOS 原生窗口交互验收。
+- `Diary_2.0.0_aarch64.zip` 共 6,614,401 字节。已核对安装包成员、版本号、应用标识、arm64 架构、签名、压缩完整性和解压结果。本地归档保存在仓库根目录的 `releases/v2.0.0/`。
+- SHA-256 `fe010e408dc07c530386a752577cb180aaa0ab24e9cff87ca40233e39ef97633`。
+
+2026-12-13 已在 [GitHub 正式发布](https://github.com/Yangsw0-0/Diary/releases/tag/v2.0.0)。[发布提交的 CI](https://github.com/Yangsw0-0/Diary/actions/runs/49079349512) 前端与 macOS 均通过，Windows 跳过。公开附件大小和 SHA-256 与本地归档一致。
