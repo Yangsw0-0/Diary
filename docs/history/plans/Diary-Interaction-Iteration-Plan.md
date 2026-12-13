@@ -1,6 +1,6 @@
 # Diary 交互与标签迭代：实施提示词与验收规划
 
-> 历史交互计划：1.9.0已移除本文中的相邻日记滑动切换。当前写作与滚动行为见[打字机模式](./Typewriter-Mode.md)及[使用说明](./Diary-User-Guide.md)。
+> 历史交互计划：1.9.0已移除本文中的相邻日记滑动切换。当前写作与滚动行为见[打字机模式](../../architecture/Typewriter-Mode.md)及[使用说明](../../Diary-User-Guide.md)。
 
 
 ## 可执行提示词

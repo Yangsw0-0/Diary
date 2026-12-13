@@ -11,5 +11,5 @@
 - `npm run check`：前端 69 项测试通过；Rust 19 项测试通过。
 - 生产 CSS 包含深色编辑器变量，选择器位于浅色主题规则之后。
 - `.app` 与 ZIP 已构建；ZIP 解压后的签名和版本 `1.0.3` 已核对。原生窗口中的主题切换仍待人工复核。
-- 本地安装包：[Diary_1.0.3_aarch64.zip](../releases/v1.0.3/Diary_1.0.3_aarch64.zip)。SHA-256：`3963f3c8e9545de8a10059bca6d2b130dc8e6441f5d442f384099069f799defa`。
+- 本地安装包：历史路径 `releases/v1.0.3/Diary_1.0.3_aarch64.zip`。SHA-256：`3963f3c8e9545de8a10059bca6d2b130dc8e6441f5d442f384099069f799defa`。
 - ZIP 未纳入 Git。退出旧版应用后解压并替换 `Diary.app`；日记数据目录不会随应用包一起替换。

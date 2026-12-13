@@ -12,7 +12,7 @@
 
 ## 本地安装包
 
-`releases/v1.0.0/Diary_1.0.0_aarch64.dmg`。SHA-256：`864fe2dccb984529b99cf2d0624be0bd6bcb052ea3c79dcf3c2024138f9a7adb`。安装包是本机产物，不进入 Git；Git 标签用于追溯源码。安装和备份见 [README](../README.md)。
+`releases/v1.0.0/Diary_1.0.0_aarch64.dmg`。SHA-256：`864fe2dccb984529b99cf2d0624be0bd6bcb052ea3c79dcf3c2024138f9a7adb`。安装包是本机产物，不进入 Git；Git 标签用于追溯源码。安装和备份见 [README](../../README.md)。
 
 ## 已知限制
 

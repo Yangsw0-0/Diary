@@ -39,3 +39,10 @@ settings.json
 # Independent workspace footprints and dialogue sidecars
 /Footprints.json
 /Echoes/
+
+# Local development fixtures and workspace recovery files
+/.fixtures/
+/.tools/
+/Nodes.json
+/.diary-*.tmp
+/.diary-*.nodes-backup.json

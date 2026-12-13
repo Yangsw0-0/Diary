@@ -2,9 +2,9 @@
 
 一个本地 Markdown 日记应用，使用 Tauri 2、React、TypeScript 和 Rust，提供 macOS 与 Windows 两个平行桌面版本。日记与附件只保存在用户选择的本地文件夹。
 
-M1–M6 已完成，macOS 正式版为 `1.0.0`；macOS 当前版本为 `1.13.0`，Windows x64 保留 `1.7.0`。旧文件批量导入工具属于后续额外工作。
+macOS 当前版本为 `1.13.0`，Windows x64 保留 `1.7.0`。旧文件批量导入工具属于后续额外工作。
 
-[项目规划](./docs/Diary-Project-Plan.md) · [进度与任务](./docs/Diary-Project-Progress.md) · [使用说明](./docs/Diary-User-Guide.md) · [平台支持与源码分区](./docs/Platform-Support.md) · [1.1.0 交互规划](./docs/Diary-Interaction-Iteration-Plan.md)
+[文档导航](./docs/README.md) · [使用说明](./docs/Diary-User-Guide.md) · [项目记忆](./docs/Diary-Project-Memory.md) · [存储维护](./docs/Storage-Maintenance.md) · [发布历史](./docs/releases/README.md)
 
 日记根文件夹由用户首次启动时自行选择。日记正文与附件属于用户数据，不应提交到本代码仓库。
 
@@ -49,16 +49,10 @@ Windows 11 已内置 WebView2；Windows 10 缺少时，安装程序会联网下�
 
 ## 本地开发
 
-准备 Node.js 24 或更新版本、npm 和 Rust stable。macOS 还需要 Xcode Command Line Tools；Windows 还需要 Visual Studio 2022 Build Tools 的“使用 C++ 的桌面开发”和 Rust MSVC 工具链。若用 Homebrew 安装 `rustup`，先让当前终端能找到 Rust 工具链：
+准备 Node.js 24 或更新版本、npm 和 Rust stable。macOS 还需要 Xcode Command Line Tools；Windows 还需要 Visual Studio 2022 Build Tools 的“使用 C++ 的桌面开发”和 Rust MSVC 工具链。在已准备项目本地工具链的 macOS 环境中，于仓库根目录运行：
 
 ```sh
-export PATH="$(brew --prefix rustup)/bin:$HOME/.cargo/bin:$PATH"
-rustup default stable
-```
-
-然后在仓库根目录运行：
-
-```sh
+source scripts/dev-env.sh
 npm ci
 npm run tauri:dev   # 启动桌面窗口和 Vite 开发服务器
 npm run check       # 格式、lint、Vitest、类型检查、前端生产构建
@@ -70,7 +64,7 @@ npm run tauri:build -- --bundles nsis # Windows 上生成 NSIS 安装程序
 
 平台相关的系统调用集中在 `src-tauri/src/platform/`，业务代码不直接判断操作系统；Windows 专属打包配置在 `src-tauri/tauri.windows.conf.json`。M2 已实现 `choose_diary_root`、`get_workspace_status`、`list_diaries`、`read_diary` 和 `save_diary`。M3 已接入 Milkdown Crepe：编辑器允许规范化 Markdown（例如列表符号），按日期新建和打开，保存时使用 revision 冲突检测。M4 已接入标签提取与聚合：顶层二级标题作为标签，保存后更新当天索引，标签详情只读并在展示前核对原文件 revision。M5 已支持点击标签日期跳回原日记小节，以及后退、前进和阅读位置恢复；导航历史仅保存在本次运行的内存中。用户选择的根目录记录在应用配置目录的 `settings.json`，日记正文仍只存在于用户选定的文件夹。存储测试使用临时目录，不使用真实日记。
 
-本机如需将 Rust 工具链和缓存完全限制在项目内，可将 `CARGO_HOME`、`RUSTUP_HOME`、`CARGO_TARGET_DIR` 和 `TMPDIR` 分别指向 `Diary/.cache/cargo`、`Diary/.cache/rustup`、`Diary/.cache/tauri-target` 和 `Diary/.cache/tmp`。这些路径已被 Git 忽略。本机开发使用此方式，没有修改系统 Rust 环境。
+Cargo 默认使用 `.cache/build/cargo-target`。用 `npm run storage:audit` 预览可重建缓存，发布前运行 `npm run release:verify`。详见[存储与发布维护](./docs/Storage-Maintenance.md)。
 
 ## Python 虚拟环境与写入范围
 
@@ -84,15 +78,3 @@ deactivate
 ```
 
 本项目后续只在当前 Diary 目录及其子目录写文件；其他本地文件仅可读。确需改动项目目录以外的路径时，先向用户说明并请求许可。具体约束见 [AGENTS.md](./AGENTS.md)。`.venv/` 与本地缓存均被 Git 忽略。
-
-1.6.3 调整节点时间轴：取消跨年刻度，节点恢复「年.月.日」并紧贴轴线，日期不再使用引线，起点只留圆环，修复轴线右端与箭头之间的断线。
-
-1.6.2 修正节点画布：时间轴年份刻度移到轴线上方独立一行，起点圆点回到轴线，恢复节点到日期/事件标签的虚线引线，保存指示器浮到右上角不再占行，「to be continue…」移到箭头下方；轮盘卡片降低高度、标题限两行、年份居中、笔刷渐变拉长、铅笔放大。
-
-1.6.0 调整节点画布：事件卡片改为「月.日」加小字年份、铅笔居中、右侧长笔锋的笔刷底色与自适应宽度；时间轴加入跨年刻度、节点只标月日、虚线引线，并重排起点与「to be continue…」；时间轴与轮盘之间的分隔线可拖动并记住高度。
-
-1.5.1 微调节点画布：事件卡片不再直接显示色块、改色统一在铅笔弹窗，移除时间轴左上标题，收紧时间轴并上移分隔线，加宽笔刷底色并在中心侧半圆渐隐，时间轴标题两行、卡片标题三行，新事件概述限制 36 字。
-
-1.5.0 重做节点画布：日期与事件交替排布的时间轴、可居中对齐的拖动与「起点 / to be continue…」边界、无边框笔刷事件卡片、长指针和圆环装饰；同时修复节点保存失败离开提示、拖动后点击色块、OneDrive 目录兼容和损坏文件中文提示。使用方式见设置中的帮助。
-
-1.7.0 词云栏目：可拖动球形词云、动态标签联动、自定义词语与三种线条模式；数据保存在WordCloud.json，详见[词云架构](./docs/Word-Cloud-Architecture.md)。

@@ -10,7 +10,7 @@
 
 验证：174项前端测试、类型/格式/lint/生产构建通过；31项Rust测试、fmt与严格clippy通过。源码 UI 提交 da29f3c 的[前端/macOS CI](https://github.com/Yangsw0-0/Diary/actions/runs/47017560365)通过，Windows跳过。保留既有lint、体积与动态导入提示。
 
-实际虚构数据渲染核对主题、760×520/常规窗口、长内容、多候选、多属性、字体隔离、键盘与失败保稿；截图及检查边界见[统一设计规范](./Diary-Design-System.md)。不将浏览器示例等同于原生macOS验收：系统输入法/选择器、VoiceOver、跨显示器和长时间编辑仍需实机核对。
+实际虚构数据渲染核对主题、760×520/常规窗口、长内容、多候选、多属性、字体隔离、键盘与失败保稿；截图及检查边界见[统一设计规范](../Diary-Design-System.md)。不将浏览器示例等同于原生macOS验收：系统输入法/选择器、VoiceOver、跨显示器和长时间编辑仍需实机核对。
 
 本地安装包：`releases/v1.12.0/Diary_1.12.0_aarch64.zip`，6,315,583字节；保留同目录 `Diary.app` 与 `SHA256SUMS.txt`。版本1.12.0、arm64、ad-hoc签名及ZIP完整性核对通过；包内仅应用二进制、图标、Info.plist与签名，不含日记、灵感、字体、缓存或示例。本版未做 Apple 公证。
 

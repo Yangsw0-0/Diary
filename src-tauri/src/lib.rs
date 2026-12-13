@@ -12,8 +12,10 @@ mod network;
 mod nodes_commands;
 mod nodes_storage;
 mod platform;
+mod preference_backup;
 mod sidecars;
 mod sparks;
+mod storage_report;
 mod word_cloud;
 mod workspace;
 
@@ -63,6 +65,9 @@ pub fn run() {
             word_cloud::read_word_cloud,
             word_cloud::save_word_cloud,
             workspace::get_workspace_status,
+            storage_report::storage_report,
+            preference_backup::backup_display_preferences,
+            preference_backup::read_display_preferences,
             workspace::choose_diary_root,
             workspace::save_ui_preferences,
             workspace::save_theme,

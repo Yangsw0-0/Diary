@@ -14,5 +14,5 @@
 
 - `npm run check`：前端 69 项测试通过；Rust 19 项测试通过。
 - `.app` 与 ZIP 已构建；ZIP 解压后的签名和版本 `1.0.2` 已核对。原生窗口中的拖动手感和悬停动画仍待人工复核。
-- 本地安装包：[Diary_1.0.2_aarch64.zip](../releases/v1.0.2/Diary_1.0.2_aarch64.zip)。SHA-256：`9d91fa43c7586de1f003a4ccb1870c2c0882dd78f2449411c1796af54d60a7cc`。
+- 本地安装包：历史路径 `releases/v1.0.2/Diary_1.0.2_aarch64.zip`。SHA-256：`9d91fa43c7586de1f003a4ccb1870c2c0882dd78f2449411c1796af54d60a7cc`。
 - ZIP 未纳入 Git。退出旧版应用后解压并替换 `Diary.app`；日记数据目录不会随应用包一起替换。

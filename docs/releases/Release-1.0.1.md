@@ -14,5 +14,5 @@
 
 - `npm run check`、Rust 测试和 `cargo fmt --check` 通过；前端 67 项、Rust 19 项测试通过。
 - `.app` 已构建，ad hoc 代码签名与版本 `1.0.1` 已核对；ZIP 解压后的应用也通过签名检查。原生窗口交互仍待复核。
-- 安装包：[Diary_1.0.1_aarch64.zip](../releases/v1.0.1/Diary_1.0.1_aarch64.zip)。SHA-256：`18f24b031e92176017e058347490d0df2db026861519fb85f7fbd6d100dbc493`。
+- 安装包：历史路径 `releases/v1.0.1/Diary_1.0.1_aarch64.zip`。SHA-256：`18f24b031e92176017e058347490d0df2db026861519fb85f7fbd6d100dbc493`。
 - ZIP 为项目内本机构建产物，未纳入 Git。退出旧版应用后解压并替换 `Diary.app`；日记数据目录不会随应用包一起替换。

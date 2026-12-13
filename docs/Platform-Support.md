@@ -4,7 +4,7 @@
 
 默认发布策略（2026-11-23 起）：仅构建和发布 macOS 更新；Windows 保留最近已发布的 1.7.0，只有用户明确要求时才更新。CI 的 Windows job 仅由手动工作流 `build_windows=true` 启用。共享源码的变动不代表 Windows 新版已经构建或验证。
 
-macOS Apple 芯片 1.13.0 已于 2026-12-13 发布。Windows x64 已发布版本为 1.7.0。参见 [macOS 发布记录](./Release-1.13.0.md)。
+macOS Apple 芯片 1.13.0 已于 2026-12-13 发布。Windows x64 已发布版本为 1.7.0。参见 [macOS 发布记录](releases/Release-1.13.0.md)。
 
 ## 平台矩阵
 
@@ -83,7 +83,7 @@ npm run tauri:dev
 npm run tauri:build -- --bundles nsis
 ```
 
-安装包输出在 `src-tauri/target/release/bundle/nsis/`，文件名形如 `Diary_<版本>_x64-setup.exe`。NSIS 由 Tauri 自动准备，无需单独安装。
+安装包输出在 `.cache/build/cargo-target/release/bundle/nsis/`，文件名形如 `Diary_<版本>_x64-setup.exe`。NSIS 由 Tauri 自动准备，无需单独安装。
 
 自动检查在 GitHub Actions 的 `.github/workflows/check.yml` 中分三个任务：
 

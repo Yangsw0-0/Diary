@@ -387,3 +387,33 @@
   padding-block: 8px;
   background: var(--background);
 }
+.storage-summary {
+  padding: 16px;
+  margin-block: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.storage-summary dl {
+  margin-block: 12px;
+}
+.storage-summary dl div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-block: 5px;
+  border-bottom: 1px solid var(--border);
+}
+.storage-summary dd {
+  font-variant-numeric: tabular-nums;
+}
+.storage-summary p {
+  color: var(--muted-foreground);
+}
+.storage-summary summary {
+  cursor: pointer;
+  margin-block: 8px;
+}

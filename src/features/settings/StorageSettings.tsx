@@ -1,3 +1,5 @@
+import { DisplayBackup } from './DisplayBackup'
+import { StorageReport } from './StorageReport'
 import { SettingsRow } from '@/shared/UiPatterns'
 import { Button } from '@/components/ui/button'
 import type { SettingsContentProps } from './settingsTypes'
@@ -12,6 +14,8 @@ export function StorageSettings({ root, choosingRoot, onChooseRoot }: SettingsCo
           {choosingRoot ? '正在选择…' : '更换文件夹'}
         </Button>
       </SettingsRow>
+      {root && <StorageReport key={root} root={root} />}
+      <DisplayBackup />
     </>
   )
 }
